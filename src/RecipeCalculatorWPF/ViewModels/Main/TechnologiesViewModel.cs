@@ -16,12 +16,14 @@ namespace RecipeCalculator.ViewModels.Main
 		private TechnologyViewModel? _selectedTechnology;
 		private IObservableCollection<TechnologyViewModel> _technologies = null!;
 		private IEnumerable<string> _technologyNames = null!;
+		private TaskCompletionSource<bool> _loading = new TaskCompletionSource<bool>();
 
+		public Task Loading => _loading.Task;
 		public TechnologiesViewModel()
 		{
 			// ReSharper disable once VirtualMemberCallInConstructor
 			DisplayName = "Technologies";
-			IoC.AwaitForService<FactorioEmulator>(FactorioEmulatorRegistered);
+			IoC.AwaitForService<FactorioEmulator>().ContinueWith(FactorioEmulatorRegistered);
 			_researchedTechnologies = new BindableCollection<TechnologyViewModel>();
 		}
 
@@ -56,36 +58,35 @@ namespace RecipeCalculator.ViewModels.Main
 			}
 		}
 
-		private void FactorioEmulatorRegistered()
+		private void FactorioEmulatorRegistered(Task task)
 		{
 			_emulator = IoC.Get<FactorioEmulator>();
-			IsEnabled = _emulator.Data != null;
-			if (!IsEnabled) _emulator.LoadingCompleted += FactorioLoaded;
-		}
-
-		private void FactorioLoaded(object? sender, EventArgs args)
-		{
-			_emulator.LoadingCompleted -= FactorioLoaded;
-			IsEnabled = true;
-			if (_emulator.Data == null) throw new ApplicationException();
-			Task.Run(() =>
+			_emulator.Loading.ContinueWith((_) =>
 			{
-				var expensive = IoC.Get<AppSettings>().ExpensiveMode;
-				Technologies = new BindableCollection<TechnologyViewModel>(
-					_emulator.Data.Technology.Values
-						// Filter
-						.Where(x => 
-							expensive
-								? !x.Expensive.Hidden
-								: !x.Normal.Hidden)
-						// Convert to VM
-						.Select(x => new TechnologyViewModel(this, _emulator, x)));
-				TechnologyNames = Technologies.Select(x => x.LocalizedName);
+				IsEnabled = true;
+				IsEnabled = true;
+				if (_emulator.Data == null)
+					throw new ApplicationException();
 				Task.Run(() =>
 				{
-					// Start caching icons in background
-					foreach (var tech in Technologies)
-						OnUIThread(() => _ = tech.Icon.Image);
+					var expensive = IoC.Get<AppSettings>().ExpensiveMode;
+					Technologies = new BindableCollection<TechnologyViewModel>(
+						_emulator.Data.Technology.Values
+							// Filter
+							.Where(x =>
+								expensive
+									? !x.Expensive.Hidden
+									: !x.Normal.Hidden)
+							// Convert to VM
+							.Select(x => new TechnologyViewModel(this, _emulator, x)));
+					TechnologyNames = Technologies.Select(x => x.LocalizedName);
+					_loading.SetResult(true);
+					//Task.Run(() =>
+					//{
+					//	// Start caching icons in background
+					//	foreach (var tech in Technologies)
+					//		OnUIThread(() => _ = tech.Icon.Image);
+					//});
 				});
 			});
 		}
@@ -94,10 +95,28 @@ namespace RecipeCalculator.ViewModels.Main
 			if(!_researchedTechnologies.Contains(technology) && !technology.Prerequisites.Except(_researchedTechnologies).Any())
 				_researchedTechnologies.Add(technology);
 		}
+		public void ForceResearch(TechnologyViewModel technology)
+		{
+			foreach (var tech in technology.Prerequisites)
+				if (!tech.IsResearched)
+					ForceResearch(tech);
+			Research(technology);
+		}
 		public void Forget(TechnologyViewModel technology)
 		{
 			if (_researchedTechnologies.Contains(technology) && !_researchedTechnologies.Any(x => x.Prerequisites.Contains(technology)))
 				_researchedTechnologies.Remove(technology);
+		}
+		public void ForceForget(TechnologyViewModel technology)
+		{
+			foreach (var tech in ResearchedTechnologies.ToArray())
+				if (tech.Prerequisites.Contains(technology))
+					ForceForget(tech);
+			Forget(technology);
+		}
+		public void ForgetEverything()
+		{
+			ResearchedTechnologies.Clear();
 		}
 	}
 }

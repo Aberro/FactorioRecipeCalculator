@@ -12,28 +12,25 @@ namespace RecipeCalculator.ViewModels.Main
 {
 	public class RecipesViewModel : BaseMainViewModel
 	{
+		private TaskCompletionSource<bool> _loading = new TaskCompletionSource<bool>();
+
 		public override bool IsEnabled => base.IsEnabled && IoC.Get<FactorioEmulator>()?.Data != null;
+		public Task Loading => _loading.Task;
 
 		public RecipesViewModel()
 		{
 			DisplayName = "Recipes";
-			IoC.AwaitForService<FactorioEmulator>(FactorioEmulatorRegistered);
+			IoC.AwaitForService<FactorioEmulator>().ContinueWith(FactorioEmulatorRegistered);
 		}
 
-		private void FactorioEmulatorRegistered()
+		private void FactorioEmulatorRegistered(Task task)
 		{
 			var emulator = IoC.Get<FactorioEmulator>();
-			IsEnabled = emulator.Data != null;
-			if (!IsEnabled)
+			emulator.Loading.ContinueWith((_) =>
 			{
-				EventHandler loadingHandler = null!;
-				loadingHandler = (sender, args) =>
-				{
-					emulator.LoadingCompleted -= loadingHandler;
-					IsEnabled = true;
-				};
-				emulator.LoadingCompleted += loadingHandler;
-			}
+				IsEnabled = true;
+				_loading.SetResult(true);
+			});
 		}
 	}
 }

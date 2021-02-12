@@ -255,27 +255,25 @@ namespace RecipeCalculator.ViewModels.Data
 				NotifyOfPropertyChange(nameof(CanForget));
 		}
 
+		[UsedImplicitly]
 		public void Research()
 		{
 			_owner.Research(this);
 		}
+		[UsedImplicitly]
 		public void ForceResearch()
 		{
-			foreach(var tech in Prerequisites)
-				if (!tech.IsResearched)
-					tech.ForceResearch();
-			_owner.Research(this);
+			_owner.ForceResearch(this);
 		}
+		[UsedImplicitly]
 		public void Forget()
 		{
 			_owner.Forget(this);
 		}
+		[UsedImplicitly]
 		public void ForceForget()
 		{
-			foreach(var tech in _owner.ResearchedTechnologies.ToArray())
-				if (tech.Prerequisites.Contains(this))
-					tech.ForceForget();
-			_owner.Forget(this);
+			_owner.ForceForget(this);
 		}
 		private void TechnologiesViewModelOnPropertyChanged(object sender, PropertyChangedEventArgs e)
 		{

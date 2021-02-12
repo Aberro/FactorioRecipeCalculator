@@ -5,6 +5,7 @@ using Caliburn.Micro;
 using FactorioModLoader;
 using JetBrains.Annotations;
 using ModernWpf.Controls;
+using RecipeCalculator.Models;
 using RecipeCalculator.ViewModels.Main;
 using IoC = RecipeCalculator.Utils.IoC;
 using SimpleContainer = RecipeCalculator.Utils.SimpleContainer;
@@ -23,6 +24,7 @@ namespace RecipeCalculator.ViewModels
 			container.RegisterSingleton(typeof(RecipesViewModel), null, typeof(RecipesViewModel));
 			container.RegisterSingleton(typeof(SettingsViewModel), null, typeof(SettingsViewModel));
 			container.RegisterInstance(typeof(AppSettings), null, new AppSettings());
+			container.RegisterInstance(typeof(Project), null, new Project(IoC.Get<AppSettings>().CurrentProjectPath));
 
 			MenuItems.Add(new MenuItemViewModel("Mods", new SymbolIcon((Symbol) 0xE74C), IoC.Get<ModsViewModel>()));
 			MenuItems.Add(new MenuItemViewModel("Technologies",

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -39,6 +38,7 @@ namespace RecipeCalculator.ViewModels.Main
 		private bool _loadingFromCache;
 		private bool _isError;
 		private bool _cacheAvailable = true;
+		private TaskCompletionSource<bool> _loading = new TaskCompletionSource<bool>();
 
 		public BindableCollection<ModuleViewModel> Modules { get; }
 
@@ -111,12 +111,12 @@ namespace RecipeCalculator.ViewModels.Main
 				NotifyOfPropertyChange();
 			}
 		}
+		public Task Loading => _loading.Task;
 
 		public IObservableCollection<string> MissingMods { get; } = new BindableCollection<string>();
 
 		public ModsViewModel()
 		{
-			base.PropertyChanged += delegate { };
 			_currentStage = LoadingStage.None;
 			_emulator = null!;
 			Modules = new BindableCollection<ModuleViewModel>();
@@ -147,9 +147,9 @@ namespace RecipeCalculator.ViewModels.Main
 			}
 		}
 		[UsedImplicitly]
-		public void LoadModList()
+		public async Task LoadModList()
 		{
-			Task.Run(() => _emulator.LoadModList());
+			await Task.Run(() => _emulator.LoadModList());
 		}
 		[UsedImplicitly]
 		public void Start()
@@ -227,6 +227,7 @@ namespace RecipeCalculator.ViewModels.Main
 			LoadingProgress = 100;
 			IsEnabled = false;
 			IsError = false;
+			_loading.SetResult(true);
 		}
 
 		private void EmulatorOnModuleFileLoading(object sender, ModuleFileEventArgs args)

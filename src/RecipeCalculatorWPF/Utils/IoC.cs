@@ -27,6 +27,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using JetBrains.Annotations;
 using old = Caliburn.Micro.IoC;
 
@@ -122,6 +123,20 @@ namespace RecipeCalculator.Utils
 			return GetAllInstances(typeof(T)).Cast<T>();
 		}
 
+		public static Task AwaitForService<T>()
+		{
+			var tcs = new TaskCompletionSource<bool>();
+			Action<Type> handler = null!;
+			handler = (service) =>
+			{
+				if (service != typeof(T))
+					return;
+				RegisteredEventRemover(handler);
+				tcs.SetResult(false);
+			};
+			RegisteredEventAdder(handler);
+			return tcs.Task;
+		}
 		[PublicAPI]
 		public static void AwaitForService<T>(System.Action callback)
 		{
