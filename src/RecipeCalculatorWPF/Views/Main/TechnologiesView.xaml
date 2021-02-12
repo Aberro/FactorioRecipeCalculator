@@ -1,0 +1,82 @@
+﻿<UserControl x:Class="RecipeCalculator.Views.Main.TechnologiesView"
+			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+			 xmlns:local="clr-namespace:RecipeCalculator.Views.Main"
+			 xmlns:ui="http://schemas.modernwpf.com/2019"
+			 xmlns:vm="clr-namespace:RecipeCalculator.ViewModels.Main"
+			 xmlns:extensions="clr-namespace:RecipeCalculator.Extensions"
+			 xmlns:cal="http://caliburnmicro.com"
+			 xmlns:dv="clr-namespace:RecipeCalculator.Views.Data"
+			 xmlns:vwp="clr-namespace:WpfToolkit.Controls;assembly=VirtualizingWrapPanel"
+			 mc:Ignorable="d" 
+			 d:DesignHeight="800" d:DesignWidth="1200"
+			 d:DataContext="{d:DesignInstance vm:TechnologiesViewModel}">
+	<UserControl.Resources>
+		<CollectionViewSource x:Key="TechnologiesViewSource" Source="{Binding Technologies}">
+		</CollectionViewSource>
+	</UserControl.Resources>
+	<Grid>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="695"/>
+			<ColumnDefinition Width="*"/>
+		</Grid.ColumnDefinitions>
+		<Grid Grid.Column="0" Margin="15">
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto"/>
+				<RowDefinition Height="326"/>
+				<RowDefinition Height="*"/>
+			</Grid.RowDefinitions>
+			<GroupBox Grid.Row="1" DockPanel.Dock="Top" Header="{Binding SelectedTechnology.LocalizedName}">
+				<dv:TechnologyView DataContext="{Binding SelectedTechnology}"></dv:TechnologyView>
+			</GroupBox>
+			<GroupBox Grid.Row="2">
+				<GroupBox.Header>List of technologies</GroupBox.Header>
+				<GroupBox.HeaderTemplate>
+					<DataTemplate>
+						<TextBlock FontWeight="DemiBold" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"></TextBlock>
+					</DataTemplate>
+				</GroupBox.HeaderTemplate>
+				<Grid>
+					<Grid.RowDefinitions>
+						<RowDefinition Height="Auto"/>
+						<RowDefinition Height="*"/>
+					</Grid.RowDefinitions>
+					<ui:AutoSuggestBox Grid.Row="0" DockPanel.Dock="Top" PlaceholderText="Find technology..." QueryIcon="Find" ItemsSource="{Binding TechnologyNames, IsAsync=True}"/>
+					<vwp:GridView Grid.Row="1" 
+					              ItemsSource="{Binding Source={StaticResource TechnologiesViewSource}}"
+					              SelectedItem="{Binding SelectedTechnology}"
+					              Background="Transparent"
+					              Padding="0,0,17,0">
+						<!--<ListView.ItemsPanel>
+							<ItemsPanelTemplate>
+								<vwp:VirtualizingWrapPanel ItemSize="90,125" Orientation="Vertical" SpacingMode="None"/>
+							</ItemsPanelTemplate>
+						</ListView.ItemsPanel>-->
+						<vwp:GridView.ItemContainerStyle>
+							<Style TargetType="ListViewItem">
+								<Setter Property="Margin" Value="0"/>
+								<Setter Property="Padding" Value="0"/>
+							</Style>
+						</vwp:GridView.ItemContainerStyle>
+						<vwp:GridView.ItemTemplate>
+							<DataTemplate>
+								<dv:TechnologyIcon DataContext="{Binding}" Width="90" Height="125"/>
+							</DataTemplate>
+						</vwp:GridView.ItemTemplate>
+					</vwp:GridView>
+				</Grid>
+			</GroupBox>
+		</Grid>
+		<GroupBox Grid.Column="1">
+			<GroupBox.Header>Technology tree</GroupBox.Header>
+			<GroupBox.HeaderTemplate>
+				<DataTemplate>
+					<TextBlock FontWeight="DemiBold" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"></TextBlock>
+				</DataTemplate>
+			</GroupBox.HeaderTemplate>
+			<dv:TechnologyTree DataContext="{Binding SelectedTechnology}"></dv:TechnologyTree>
+		</GroupBox>
+	</Grid>
+</UserControl>

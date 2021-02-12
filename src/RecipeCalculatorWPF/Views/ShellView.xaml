@@ -1,0 +1,32 @@
+﻿<fw:AcrylicWindow x:Class="RecipeCalculator.Views.ShellView"
+				  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+				  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+				  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+				  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+				  xmlns:viewModels="clr-namespace:RecipeCalculator.ViewModels"
+				  xmlns:ui="http://schemas.modernwpf.com/2019"
+				  xmlns:cal="http://caliburnmicro.com"
+				  xmlns:fw="clr-namespace:SourceChord.FluentWPF;assembly=FluentWPF"
+				  mc:Ignorable="d"
+				  ui:WindowHelper.UseModernWindowStyle="True"
+				  Title="Recipe Calculator" Width="1024" Height="1024"
+				  WindowState="Maximized"
+				  Loaded="ShellView_OnLoaded"
+				  Background="{ui:ThemeResource SystemControlBackgroundAltMediumHighBrush}"
+				  d:DataContext="{d:DesignInstance Type=viewModels:ShellViewModel}">
+	<ui:NavigationView
+
+		IsSettingsVisible="True"
+		MenuItemsSource="{Binding MenuItems}"
+		Header="{Binding ActiveItem.DisplayName}"
+		Content="{Binding ActiveItem}"
+		CompactModeThresholdWidth="1000"
+		ExpandedModeThresholdWidth="1200"
+		cal:Message.Attach="[Event ItemInvoked] = [Action MenuItemSelected($eventArgs)]">
+		<ui:NavigationView.ContentTemplate>
+			<DataTemplate>
+				<ContentControl cal:View.Model="{Binding}"/>
+			</DataTemplate>
+		</ui:NavigationView.ContentTemplate>
+	</ui:NavigationView>
+</fw:AcrylicWindow>

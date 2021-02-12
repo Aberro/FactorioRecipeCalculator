@@ -1,0 +1,68 @@
+﻿<UserControl x:Class="RecipeCalculator.Views.Data.TechnologyView"
+			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+			 xmlns:local="clr-namespace:RecipeCalculator.Views.Data"
+			 xmlns:data="clr-namespace:RecipeCalculator.ViewModels.Data"
+			 xmlns:ui="http://schemas.modernwpf.com/2019"
+			 xmlns:cal="http://caliburnmicro.com"
+			 mc:Ignorable="d" 
+			 d:DesignHeight="306" d:DesignWidth="655"
+			 d:DataContext="{d:DesignInstance data:TechnologyViewModel}">
+	<Grid>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="Auto"/>
+			<ColumnDefinition/>
+		</Grid.ColumnDefinitions>
+		<ContentControl Grid.Column="0" Content="{Binding}" Width="170" Height="250"/>
+		<Grid Grid.Column="1">
+			<Grid.RowDefinitions>
+				<RowDefinition Height="*"/>
+				<RowDefinition Height="34"/>
+			</Grid.RowDefinitions>
+
+			<StackPanel Grid.Row="0" Margin="32, 0, 0, 0" CanVerticallyScroll="True">
+				<GroupBox Header="Cost">
+					<StackPanel Orientation="Horizontal">
+						<Border BorderThickness="1" BorderBrush="White" HorizontalAlignment="Left" Padding="10,3">
+							<StackPanel Orientation="Horizontal">
+								<ui:ItemsRepeater ItemsSource="{Binding Ingredients}">
+									<ui:ItemsRepeater.Layout>
+										<ui:StackLayout Orientation="Horizontal"/>
+									</ui:ItemsRepeater.Layout>
+									<DataTemplate>
+										<local:IngredientIcon DataContext="{Binding}" Width="46" Height="46"/>
+									</DataTemplate>
+								</ui:ItemsRepeater>
+								<TextBlock Text="🕑" VerticalAlignment="Center" Margin="10,0,0,0"/>
+								<TextBlock Text="{Binding ResearchTime}" VerticalAlignment="Center"/>
+							</StackPanel>
+						</Border>
+						<TextBlock Text="×" VerticalAlignment="Center" Margin="5,0,0,0"/>
+						<TextBlock Text="{Binding IngredientsMultiplier}" VerticalAlignment="Center"/>
+					</StackPanel>
+				</GroupBox>
+				<GroupBox Header="Effects">
+					<Border BorderThickness="1">
+						<ui:ItemsRepeater ItemsSource="{Binding Effects}">
+							<ui:ItemsRepeater.Layout>
+								<ui:StackLayout Orientation="Horizontal"/>
+							</ui:ItemsRepeater.Layout>
+							<DataTemplate>
+								<local:EffectIcon DataContext="{Binding}"/>
+							</DataTemplate>
+						</ui:ItemsRepeater>
+					</Border>
+				</GroupBox>
+				<TextBlock Text="{Binding Description}"/>
+			</StackPanel>
+			<StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" >
+				<Button x:Name="ForceResearch" Grid.Row="1" Width="116" cal:Message.Attach="ForceResearch" cal:Action.TargetWithoutContext="{Binding}">Force research</Button>
+				<Button x:Name="Research" Grid.Row="1" Width="116" cal:Message.Attach="Research" cal:Action.TargetWithoutContext="{Binding}">Research</Button>
+				<Button x:Name="ForceForget" Grid.Row="1" Width="116" cal:Message.Attach="ForceForget" cal:Action.TargetWithoutContext="{Binding}">Force forget</Button>
+				<Button x:Name="Forget" Grid.Row="1" Width="116" cal:Message.Attach="Forget" cal:Action.TargetWithoutContext="{Binding}">Forget</Button>
+			</StackPanel>
+		</Grid>
+	</Grid>
+</UserControl>

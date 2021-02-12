@@ -1,0 +1,12 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:local="clr-namespace:RecipeCalculator.Converters">
+	<BrushConverter x:Key="StringToBrushConverter" />
+	<!--<local:FactorioLoaderConverter x:Key="FactorioLoaderConverter" />-->
+	<local:StringFormatConverter x:Key="StringFormatConverter"/>
+	<local:BoolOrConverter x:Key="BooleanOrConverter"/>
+	<local:ColorToBrushConverter x:Key="ColorToBrushConverter"/>
+	<local:LazyValueConverter x:Key="LazyValueConverter" />
+	<local:ColorHSLConverter x:Key="ColorHSLConverter" />
+	<!--<local:LocalizedStringConverter x:Key="LocalizedStringConverter" />-->
+</ResourceDictionary>

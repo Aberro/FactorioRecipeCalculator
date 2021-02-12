@@ -1,0 +1,9 @@
+<Project>
+	<PropertyGroup>
+		<LangVersion>latestMajor</LangVersion>
+		<Nullable>enable</Nullable>
+		<RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
+		<RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>
+		<CodeAnalysisRuleSet>$(SolutionDir)src\Nullable.ruleset</CodeAnalysisRuleSet>
+	</PropertyGroup>
+</Project>

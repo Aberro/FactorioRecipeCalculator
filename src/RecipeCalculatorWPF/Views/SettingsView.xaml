@@ -1,0 +1,55 @@
+﻿<UserControl x:Class="RecipeCalculator.Views.SettingsView"
+	  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	  xmlns:vm="clr-namespace:RecipeCalculator.ViewModels"
+	  xmlns:ui="http://schemas.modernwpf.com/2019"
+	  xmlns:cal="http://caliburnmicro.com"
+	  mc:Ignorable="d"
+	  d:DesignWidth="800"
+	  d:DesignHeight="600"
+	  d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
+	<UserControl.Resources>
+		<ResourceDictionary Source="../Themes.xaml"/>
+	</UserControl.Resources>
+	<WrapPanel Orientation="Vertical" Margin="12,10,12,12">
+		<StackPanel Orientation="Vertical" Margin="32,12,0,0">
+			<TextBlock Text="Paths" Style="{ui:ThemeResource TitleTextBlockStyle}"/>
+			<TextBlock Text="Factorio path:" Style="{ui:ThemeResource BodyTextBlockStyle}" Margin="0,12,0,3"/>
+			<DockPanel>
+				<TextBox x:Name="FactorioPath" DockPanel.Dock="Left" MinWidth="100" Width="400">
+					<TextBox.Style>
+						<Style TargetType="TextBox">
+							<Setter Property="BorderBrush" Value="#99000000"/>
+							<Style.Triggers>
+								<DataTrigger Binding="{Binding FactorioPathValid}" Value="False">
+									<Setter Property="BorderBrush" Value="Red"></Setter>
+								</DataTrigger>
+							</Style.Triggers>
+						</Style>
+					</TextBox.Style>
+				</TextBox>
+				<Button x:Name="PickFactorioPath" DockPanel.Dock="Right" HorizontalAlignment="Center" VerticalAlignment="Center">
+					<ui:SymbolIcon Symbol="More" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+				</Button>
+			</DockPanel>
+			<TextBlock Text="Mods path:" Style="{ui:ThemeResource BodyTextBlockStyle}" Margin="0,12,0,3"/>
+			<DockPanel>
+				<TextBox x:Name="ModsPath" DockPanel.Dock="Left" MinWidth="100" Width="400"/>
+				<Button x:Name="PickModsPath" DockPanel.Dock="Right" HorizontalAlignment="Center" VerticalAlignment="Center">
+					<ui:SymbolIcon Symbol="More" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+				</Button>
+			</DockPanel>
+		</StackPanel>
+		<ui:ToggleSwitch Margin="32,12,0,0" IsOn="{Binding ExpensiveMode}" OnContent="Expensive" OffContent="Normal"/>
+		<StackPanel Margin="32,12,0,0">
+			<TextBlock Text="Theme" Style="{ui:ThemeResource TitleTextBlockStyle}"/>
+			<ui:RadioButtons>
+				<RadioButton IsChecked="{Binding LightThemeIsChecked}" Content="Light"/>
+				<RadioButton IsChecked="{Binding DarkThemeIsChecked}" Content="Dark"/>
+				<RadioButton IsChecked="{Binding SystemThemeIsChecked}" Content="System" />
+			</ui:RadioButtons>
+		</StackPanel>
+	</WrapPanel>
+</UserControl>

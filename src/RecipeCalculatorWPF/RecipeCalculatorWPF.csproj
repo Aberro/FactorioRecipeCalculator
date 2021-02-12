@@ -1,0 +1,49 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+
+<PropertyGroup>
+	<OutputType>WinExe</OutputType>
+	<TargetFramework>netcoreapp3.1</TargetFramework>
+	<UseWPF>true</UseWPF>
+	<UseWindowsForms>true</UseWindowsForms>
+	<Platforms>AnyCPU;x64</Platforms>
+	<AssemblyName>RecipeCalculator</AssemblyName>
+	<RootNamespace>RecipeCalculator</RootNamespace>
+	<StartupObject>RecipeCalculator.App</StartupObject>
+	<LangVersion>latestMajor</LangVersion>
+	<Nullable>enable</Nullable>
+	<RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
+	<RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>
+	<CodeAnalysisRuleSet>$(SolutionDir)src\Nullable.ruleset</CodeAnalysisRuleSet>
+	<ApplicationManifest>app.manifest</ApplicationManifest>
+	<EnableNETAnalyzers>true</EnableNETAnalyzers>
+</PropertyGroup>
+
+<ItemGroup>
+	<PackageReference Include="Caliburn.Micro" Version="4.0.136-rc" />
+	<PackageReference Include="FluentWPF" Version="0.8.0" />
+	<PackageReference Include="JetBrains.Annotations" Version="2020.1.0" />
+	<PackageReference Include="Microsoft.NETCore.Windows.ApiSets" Version="1.0.1" />
+	<PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.18362.2005" />
+	<PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.19" />
+	<PackageReference Include="VirtualizingWrapPanel" Version="1.5.0" />
+</ItemGroup>
+
+<ItemGroup>
+	<ProjectReference Include="..\..\lib\ITCC.NetworkView\src\ITCC.NetworkView.NetworkUI.Core\ITCC.NetworkView.NetworkUI.Core.csproj" />
+	<ProjectReference Include="..\..\lib\ITCC.NetworkView\src\ITCC.NetworkView.Utils.Core\ITCC.NetworkView.Utils.Core.csproj" />
+	<ProjectReference Include="..\..\lib\ModernWpf\ModernWpf.Controls\ModernWpf.Controls.csproj" />
+	<ProjectReference Include="..\..\lib\ModernWpf\ModernWpf\ModernWpf.csproj" />
+	<ProjectReference Include="..\FactorioModLoader\FactorioModLoader.csproj" />
+</ItemGroup>
+
+<ItemGroup>
+  <Folder Include="Properties\" />
+</ItemGroup>
+
+<ItemGroup>
+  <Reference Include="Microsoft.Xaml.Interactions">
+	<HintPath>..\..\..\..\..\.nuget\packages\microsoft.xaml.behaviors.uwp.managed\2.0.0\lib\uap10.0\Microsoft.Xaml.Interactions.dll</HintPath>
+  </Reference>
+</ItemGroup>
+
+</Project>

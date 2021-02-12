@@ -1,0 +1,36 @@
+﻿<UserControl x:Class="RecipeCalculator.Views.Data.ModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:RecipeCalculator.Views.Data"
+             xmlns:data="clr-namespace:RecipeCalculator.ViewModels.Data"
+			 xmlns:b="clr-namespace:RecipeCalculator.Behaviors"
+             xmlns:system="clr-namespace:System;assembly=System.Runtime"
+             mc:Ignorable="d" 
+             d:DesignHeight="45" d:DesignWidth="595.103"
+             d:DataContext="{d:DesignInstance d:Type=data:ModuleViewModel, IsDesignTimeCreatable=True}">
+	<Grid>
+		<Grid>
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto"/>
+				<ColumnDefinition Width="*"/>
+			</Grid.ColumnDefinitions>
+			<Grid.RowDefinitions>
+				<RowDefinition Height="Auto"/>
+				<RowDefinition Height="Auto"/>
+			</Grid.RowDefinitions>
+			<CheckBox Grid.Column="0" Grid.RowSpan="2" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12,7,12,6">
+			</CheckBox>
+			<Grid Grid.Column="1" Grid.Row="0">
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto"/>
+					<ColumnDefinition Width="*"/>
+				</Grid.ColumnDefinitions>
+				<TextBlock Grid.Column="0" Text="{Binding Module.Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" b:NumLines.MaxLines="1" FontWeight="Medium" />
+				<TextBlock Grid.Column="1" Text="{Binding Module.Author, StringFormat=(by \{0\})}" TextTrimming="CharacterEllipsis" b:NumLines.MaxLines="1" Opacity="0.5" Margin="10,0,0,0"/>
+			</Grid>
+			<TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding Module.Version, StringFormat=Version: \{0\}}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" b:NumLines.MaxLines="1" />
+		</Grid>
+	</Grid>
+</UserControl>

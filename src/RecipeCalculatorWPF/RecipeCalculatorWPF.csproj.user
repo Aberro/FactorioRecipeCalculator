@@ -1,0 +1,92 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup />
+  <ItemGroup>
+    <Compile Update="Views\Data\EffectIcon.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Data\FactorioIcon.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Data\IngredientIcon.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Data\ModuleDetails.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Data\ModuleView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Data\TechnologyIcon.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Data\TechnologyTree.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Data\TechnologyView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Main\ModsView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Main\RecipesView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Main\TechnologiesView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\SettingsView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\ShellView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Converters\ConverterDictionary.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Themes.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Data\EffectIcon.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Data\FactorioIcon.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Data\IngredientIcon.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Data\ModuleDetails.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Data\ModuleView.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Data\TechnologyIcon.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Data\TechnologyTree.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Data\TechnologyView.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Main\ModsView.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Main\RecipesView.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Main\TechnologiesView.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\SettingsView.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\ShellView.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+  </ItemGroup>
+</Project>

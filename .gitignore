@@ -1,0 +1,11 @@
+/.vs
+**/.vs
+/_ReSharper.Caches
+**/_ReSharper.Caches
+/bin
+**/bin
+/obj
+**/obj
+/HSL_Filter
+/*.lnk
+/*.DotSettings.user
