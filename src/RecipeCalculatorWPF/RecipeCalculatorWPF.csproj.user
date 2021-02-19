@@ -8,6 +8,9 @@
     <Compile Update="Views\Data\FactorioIcon.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="Views\Data\FactoryView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Views\Data\IngredientIcon.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -24,6 +27,12 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="Views\Data\TechnologyView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Forms\ChooseProductView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="Views\Forms\ChooseRecipeView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="Views\Main\ModsView.xaml.cs">
@@ -55,6 +64,9 @@
     <Page Update="Views\Data\FactorioIcon.xaml">
       <SubType>Designer</SubType>
     </Page>
+    <Page Update="Views\Data\FactoryView.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <Page Update="Views\Data\IngredientIcon.xaml">
       <SubType>Designer</SubType>
     </Page>
@@ -71,6 +83,12 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Views\Data\TechnologyView.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Forms\ChooseProductView.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="Views\Forms\ChooseRecipeView.xaml">
       <SubType>Designer</SubType>
     </Page>
     <Page Update="Views\Main\ModsView.xaml">

@@ -13,7 +13,6 @@ namespace RecipeCalculator
 	{
 		private readonly IDictionary<string, object?> _settings;
 		private readonly FileStream _fileStream;
-		private bool _expensiveMode;
 
 		public static readonly string DefaultCachePath =
 			Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -65,10 +64,19 @@ namespace RecipeCalculator
 
 		public bool ExpensiveMode
 		{
-			get => _expensiveMode;
+			get => (bool)(this[nameof(ExpensiveMode)] ?? false);
 			set
 			{
-				_expensiveMode = value;
+				this[nameof(ExpensiveMode)] = value;
+				OnPropertyChanged();
+			}
+		}
+		public string Locale
+		{
+			get => (string)(_settings[nameof(Locale)] ?? "en");
+			set
+			{
+				this[nameof(Locale)] = value;
 				OnPropertyChanged();
 			}
 		}
@@ -119,6 +127,8 @@ namespace RecipeCalculator
 				_settings.Add(nameof(ModsPath), "");
 			if(!_settings.ContainsKey(nameof(ExpensiveMode)))
 				_settings.Add(nameof(ExpensiveMode), false);
+			if (!_settings.ContainsKey(nameof(Locale)))
+				_settings.Add(nameof(Locale), "en");
 			if(!_settings.ContainsKey(nameof(Theme)))
 				_settings.Add(nameof(Theme), ElementTheme.Default);
 			if (!(_settings[nameof(Theme)] is ElementTheme))

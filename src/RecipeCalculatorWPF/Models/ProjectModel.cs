@@ -56,6 +56,10 @@ namespace RecipeCalculator.Models
 					e.OldItems
 						.Cast<TechnologyViewModel>()
 						.Any(y => string.Equals(x.Name, y.Name)));
+			if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
+			{
+				_project.ResearchedTechnologies.Clear();
+			}
 			if(e.NewItems != null)
 				_project.ResearchedTechnologies.AddRange(
 					e.NewItems

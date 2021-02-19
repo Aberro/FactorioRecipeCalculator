@@ -1,24 +1,20 @@
 ﻿<UserControl x:Class="RecipeCalculator.Views.Data.ModuleDetails"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:RecipeCalculator.Views.Data"
-             xmlns:data="clr-namespace:RecipeCalculator.ViewModels.Data"
-             xmlns:controls="http://schemas.modernwpf.com/2019"
-             xmlns:converters="clr-namespace:RecipeCalculator.Converters"
-             xmlns:extensions="clr-namespace:RecipeCalculator.Extensions"
-             xmlns:qc="http://QuickConverter.CodePlex.com/"
-             xmlns:system="clr-namespace:System;assembly=System.Runtime"
-             mc:Ignorable="d" 
+			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+			 xmlns:data="clr-namespace:RecipeCalculator.ViewModels.Data"
+			 xmlns:controls="http://schemas.modernwpf.com/2019"
+			 xmlns:converters="clr-namespace:RecipeCalculator.Converters"
+			 mc:Ignorable="d" 
 			 MinWidth="300"
-             d:DesignHeight="800" d:DesignWidth="500"
-             d:DataContext="{d:DesignInstance data:ModuleViewModel, IsDesignTimeCreatable=True}" Padding="12">
+			 d:DesignHeight="800" d:DesignWidth="500"
+			 d:DataContext="{d:DesignInstance data:ModuleViewModel, IsDesignTimeCreatable=false}" Padding="12">
 	<UserControl.Resources>
 		<converters:BoolToObjectConverter x:Key="BooleanToEnabledConverter" TrueValue="Enabled" FalseValue="Disabled"/>
 	</UserControl.Resources>
 	<Grid>
-        <Grid.ColumnDefinitions>
+		<Grid.ColumnDefinitions>
 			<ColumnDefinition Width="Auto"/>
 			<ColumnDefinition Width="1*"/>
 			<ColumnDefinition Width="Auto"/>
@@ -60,8 +56,8 @@
 		<Separator Grid.Column="0" Grid.ColumnSpan="6" Grid.Row="7" VerticalAlignment="Top"/>
 		<TextBlock Grid.Column="1" Grid.Row="7" Text="Mod portal"/>
 		<controls:HyperlinkButton Grid.Column="3" Grid.ColumnSpan="3" Grid.Row="7" Padding="0" Margin="0"
-		                          Content="{Binding Module.Name, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://mods.factorio.com/mod/{0}'}"
-		                          NavigateUri="{Binding Module.Name, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://mods.factorio.com/mod/{0}'}"/>
+								  Content="{Binding Module.Name, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://mods.factorio.com/mod/{0}'}"
+								  NavigateUri="{Binding Module.Name, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://mods.factorio.com/mod/{0}'}"/>
 		<Separator Grid.Column="0" Grid.ColumnSpan="6" Grid.Row="8" VerticalAlignment="Top"/>
 		<TextBlock Grid.Column="1" Grid.Row="8" Text="Factorio version"/>
 		<TextBlock Grid.Column="3" Grid.Row="8" Grid.ColumnSpan="2" Text="{Binding Module.FactorioVersion}"/>

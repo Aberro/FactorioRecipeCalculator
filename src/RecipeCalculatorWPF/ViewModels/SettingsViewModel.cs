@@ -64,23 +64,23 @@ namespace RecipeCalculator.ViewModels
 		}
 		public bool LightThemeIsChecked
 		{
-			get => _settings.Theme == ElementTheme.Light;
+			get => (uint)_settings.Theme == (uint)ElementTheme.Light;
 			// ReSharper disable once ValueParameterNotUsed
 			set => _settings.Theme = ElementTheme.Light;
 		}
 
 		public bool DarkThemeIsChecked
 		{
-			get => _settings.Theme == ElementTheme.Dark;
+			get => (uint)_settings.Theme == (uint)ElementTheme.Dark;
 			// ReSharper disable once ValueParameterNotUsed
 			set => _settings.Theme = ElementTheme.Dark;
 		}
 
 		public bool SystemThemeIsChecked
 		{
-			get => _settings.Theme == ElementTheme.Default;
+			get => (uint)_settings.Theme == (uint)ElementTheme.Default;
 			// ReSharper disable once ValueParameterNotUsed
-			set => _settings.Theme = ElementTheme.Default;
+			set => _settings.Theme = (uint)ElementTheme.Default;
 		}
 
 		public bool ExpensiveMode

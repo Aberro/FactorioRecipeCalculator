@@ -122,10 +122,9 @@ namespace RecipeCalculator.ViewModels.Data
 
 		public ModuleViewModel(string name, string author, Version version, string description)
 		{
-			if (!Execute.InDesignMode)
-				throw new InvalidOperationException("This constructor is only for design mode!");
+			//if (!Execute.InDesignMode)
+			//	throw new InvalidOperationException("This constructor is only for design mode!");
 			Module = new ModuleStub(name, author, version, description);
-			IoC.Get<ModsViewModel>().PropertyChanged += (sender, args) => NotifyOfPropertyChange(nameof(IsDependedOnSelected));
 			_emulator = null!;
 		}
 		public ModuleViewModel(FactorioEmulator emulator, IModule module)
@@ -135,7 +134,7 @@ namespace RecipeCalculator.ViewModels.Data
 			_emulator.ModuleDeactivated += EmulatorOnModuleDeactivated;
 			IoC.Get<ModsViewModel>().PropertyChanged += (sender, args) => NotifyOfPropertyChange(nameof(IsDependedOnSelected));
 			Module = module;
-			Thumbnail = new FactorioIcon(module.Thumbnail, module);
+			Thumbnail = FactorioIcon.Create(module.Thumbnail, module);
 		}
 
 		private void EmulatorOnModuleActivated(object sender, ModuleEventArgs args)

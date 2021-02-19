@@ -6,10 +6,9 @@
              xmlns:local="clr-namespace:RecipeCalculator.Views.Data"
              xmlns:data="clr-namespace:RecipeCalculator.ViewModels.Data"
 			 xmlns:b="clr-namespace:RecipeCalculator.Behaviors"
-             xmlns:system="clr-namespace:System;assembly=System.Runtime"
-             mc:Ignorable="d" 
-             d:DesignHeight="45" d:DesignWidth="595.103"
-             d:DataContext="{d:DesignInstance d:Type=data:ModuleViewModel, IsDesignTimeCreatable=True}">
+			 mc:Ignorable="d" 
+			 d:DesignHeight="45" d:DesignWidth="595.103"
+			 d:DataContext="{d:DesignInstance d:Type=data:ModuleViewModel, IsDesignTimeCreatable=True}">
 	<Grid>
 		<Grid>
 			<Grid.ColumnDefinitions>

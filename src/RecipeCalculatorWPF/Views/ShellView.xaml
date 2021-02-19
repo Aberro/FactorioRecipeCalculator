@@ -11,7 +11,6 @@
 				  ui:WindowHelper.UseModernWindowStyle="True"
 				  Title="Recipe Calculator" Width="1024" Height="1024"
 				  WindowState="Maximized"
-				  Loaded="ShellView_OnLoaded"
 				  Background="{ui:ThemeResource SystemControlBackgroundAltMediumHighBrush}"
 				  d:DataContext="{d:DesignInstance Type=viewModels:ShellViewModel}">
 	<ui:NavigationView

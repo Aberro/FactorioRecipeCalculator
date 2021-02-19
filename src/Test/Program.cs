@@ -22,8 +22,8 @@ namespace Test
 				if (tech != null)
 				{
 					temp = tech.Name;
-					temp = tech.LocalizedDescription;
-					temp = tech.LocalizedName;
+					temp = tech.LocalisedDescription;
+					temp = tech.LocalisedName;
 					temp = tech.Order;
 					temp = tech.Type;
 					foreach(var icon in tech.Icon.Icons)

@@ -22,5 +22,17 @@ namespace RecipeCalculator.Views.Main
 		{
 			InitializeComponent();
 		}
+
+		// For some fucking reason neither binding to elementname nor findancessor is working, so fuck this shit, do in code-behind
+		private void AppBarToggleButton_CheckedChanged(object sender, RoutedEventArgs e)
+		{
+			FactoriesSplitView.IsPaneOpen = OpenCloseFactories.IsChecked ?? false;
+		}
+
+		private void FactoriesSplitView_PaneChanged(ModernWpf.Controls.SplitView sender, object args)
+		{
+			if(OpenCloseFactories != null)
+				OpenCloseFactories.IsChecked = FactoriesSplitView.IsPaneOpen;
+		}
 	}
 }

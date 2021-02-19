@@ -17,22 +17,36 @@
 		<CollectionViewSource x:Key="TechnologiesViewSource" Source="{Binding Technologies}">
 		</CollectionViewSource>
 	</UserControl.Resources>
-	<Grid>
-		<Grid.ColumnDefinitions>
-			<ColumnDefinition Width="695"/>
-			<ColumnDefinition Width="*"/>
-		</Grid.ColumnDefinitions>
-		<Grid Grid.Column="0" Margin="15">
-			<Grid.RowDefinitions>
-				<RowDefinition Height="Auto"/>
-				<RowDefinition Height="326"/>
-				<RowDefinition Height="*"/>
-			</Grid.RowDefinitions>
-			<GroupBox Grid.Row="1" DockPanel.Dock="Top" Header="{Binding SelectedTechnology.LocalizedName}">
-				<dv:TechnologyView DataContext="{Binding SelectedTechnology}"></dv:TechnologyView>
+	<StackPanel Orientation="Horizontal">
+		<DockPanel Margin="15" Width="695">
+			<Border DockPanel.Dock="Top" Height="386" BorderBrush="White" BorderThickness="1">
+				<GroupBox DockPanel.Dock="Top" Header="{Binding SelectedTechnology.LocalizedName}">
+					<StackPanel Orientation="Vertical">
+						<dv:TechnologyView DataContext="{Binding SelectedTechnology}"/>
+					</StackPanel>
+				</GroupBox>
+			</Border>
+			<GroupBox DockPanel.Dock="Top" Height="120">
+				<GroupBox.Header>Research all:</GroupBox.Header>
+				<ui:ItemsRepeater ItemsSource="{Binding IngredientTypes}">
+					<ui:ItemsRepeater.Layout>
+						<ui:StackLayout Orientation="Horizontal"/>
+					</ui:ItemsRepeater.Layout>
+					<ui:ItemsRepeater.ItemTemplate>
+						<DataTemplate>
+							<Button  Margin="5,0"
+							         cal:Message.Attach="ResearchAll($dataContext)" 
+							         cal:Message.Handler="{Binding DataContext,
+															   RelativeSource={RelativeSource Mode=FindAncestor,
+															   AncestorType={x:Type local:TechnologiesView}}}">
+								<dv:IngredientIcon ShowAmount="False" DataContext="{Binding}" Width="50" Height="30"/>
+							</Button>
+						</DataTemplate>
+					</ui:ItemsRepeater.ItemTemplate>
+				</ui:ItemsRepeater>
 			</GroupBox>
-			<GroupBox Grid.Row="2">
-				<GroupBox.Header>List of technologies</GroupBox.Header>
+			<GroupBox DockPanel.Dock="Top">
+				<GroupBox.Header>List of technologies:</GroupBox.Header>
 				<GroupBox.HeaderTemplate>
 					<DataTemplate>
 						<TextBlock FontWeight="DemiBold" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"></TextBlock>
@@ -45,10 +59,10 @@
 					</Grid.RowDefinitions>
 					<ui:AutoSuggestBox Grid.Row="0" DockPanel.Dock="Top" PlaceholderText="Find technology..." QueryIcon="Find" ItemsSource="{Binding TechnologyNames, IsAsync=True}"/>
 					<vwp:GridView Grid.Row="1" 
-					              ItemsSource="{Binding Source={StaticResource TechnologiesViewSource}}"
-					              SelectedItem="{Binding SelectedTechnology}"
-					              Background="Transparent"
-					              Padding="0,0,17,0">
+								  ItemsSource="{Binding Source={StaticResource TechnologiesViewSource}}"
+								  SelectedItem="{Binding SelectedTechnology}"
+								  Background="Transparent"
+								  Padding="0,0,17,0">
 						<!--<ListView.ItemsPanel>
 							<ItemsPanelTemplate>
 								<vwp:VirtualizingWrapPanel ItemSize="90,125" Orientation="Vertical" SpacingMode="None"/>
@@ -68,8 +82,8 @@
 					</vwp:GridView>
 				</Grid>
 			</GroupBox>
-		</Grid>
-		<GroupBox Grid.Column="1">
+		</DockPanel>
+		<GroupBox>
 			<GroupBox.Header>Technology tree</GroupBox.Header>
 			<GroupBox.HeaderTemplate>
 				<DataTemplate>
@@ -78,5 +92,5 @@
 			</GroupBox.HeaderTemplate>
 			<dv:TechnologyTree DataContext="{Binding SelectedTechnology}"></dv:TechnologyTree>
 		</GroupBox>
-	</Grid>
+	</StackPanel>
 </UserControl>

@@ -1,4 +1,5 @@
 ﻿#nullable enable
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -14,9 +15,9 @@ namespace RecipeCalculator.ViewModels.Data
 {
 	public class TechnologyViewModel : PropertyChangedBase
 	{
-		private bool _expensive;
+		private static readonly ConcurrentDictionary<string, TechnologyViewModel> TechnologiesMap = new ConcurrentDictionary<string, TechnologyViewModel>();
+		private readonly bool _expensive;
 		private readonly TechnologiesViewModel _owner;
-		private readonly FactorioEmulator _emulator;
 		private readonly ITechnology _technology;
 		private bool _isResearched;
 		private bool _isSelected;
@@ -161,11 +162,29 @@ namespace RecipeCalculator.ViewModels.Data
 		[UsedImplicitly]
 		public bool CanForceForget => IsResearched;
 
-		public TechnologyViewModel(TechnologiesViewModel owner, FactorioEmulator emulator, ITechnology technology)
+		public static TechnologyViewModel Create(ITechnology technology)
 		{
+			var name = technology.Name;
+			if (!TechnologiesMap.TryGetValue(name, out var result))
+			{
+				result = new TechnologyViewModel(IoC.Get<TechnologiesViewModel>(), technology);
+
+				while (!TechnologiesMap.TryAdd(name, result))
+				{
+					if (TechnologiesMap.TryGetValue(name, out var resultNew))
+					{
+						result = resultNew;
+						break;
+					}
+				}
+			}
+			return result;
+		}
+		private TechnologyViewModel(TechnologiesViewModel owner, ITechnology technology)
+		{
+			var emulator = IoC.Get<FactorioEmulator>();
 			_technology = technology;
-			Icon = new FactorioIcon(_technology.Icon);
-			_emulator = emulator;
+			Icon = FactorioIcon.Create(_technology.Icon);
 			_owner = owner;
 			_owner.PropertyChanged += TechnologiesViewModelOnPropertyChanged;
 			_owner.ResearchedTechnologies.CollectionChanged += ResearchedTechnologies_CollectionChanged;
@@ -176,27 +195,30 @@ namespace RecipeCalculator.ViewModels.Data
 			i++;
 			if (i < _technology.Name.Length)
 				Level = int.Parse(_technology.Name.Substring(i));
-			if (_technology.LocalizedName != null)
-				LocalizedName = _emulator.LocalizeString("en", _technology.LocalizedName);
+			if (_technology.LocalisedName != null)
+				LocalizedName = emulator.LocalizeString(IoC.Get<AppSettings>().Locale, _technology.LocalisedName);
 			else
 			{
 				var name = "technology-name." + _technology.Name;
-				if (!_emulator.TryLocalizeString("en", new LocalizedString(name), out var localized))
+				if (!emulator.TryLocalizeString(IoC.Get<AppSettings>().Locale, new LocalizedString(name), out var localized))
 				{
 					if (i < _technology.Name.Length)
 					{
 						name = "technology-name." + _technology.Name.Substring(0, i-1);
-						LocalizedName = _emulator.LocalizeString("en", new LocalizedString(name));
+						LocalizedName = emulator.LocalizeString(IoC.Get<AppSettings>().Locale, new LocalizedString(name));
 					}
 					else
+					{
+						name = $"technology-name.{_technology.Name}_{Level}";
 						LocalizedName = localized;
+					}
 				}
 				else
 					LocalizedName = localized;
 			}
 
-			Description = _technology.LocalizedDescription != null
-				? _emulator.LocalizeString("en", _technology.LocalizedDescription)
+			Description = _technology.LocalisedDescription != null
+				? emulator.LocalizeString(IoC.Get<AppSettings>().Locale, _technology.LocalisedDescription)
 				: "";
 
 
@@ -209,8 +231,8 @@ namespace RecipeCalculator.ViewModels.Data
 					IsEnabled = _expensive ? _technology.Expensive.Enabled : _technology.Normal.Enabled;
 					LoadPrerequisites();
 					Ingredients = new BindableCollection<IngredientViewModel>(_expensive
-						? _technology.Expensive.Unit.Ingredients.Select(x => new IngredientViewModel(x))
-						: _technology.Normal.Unit.Ingredients.Select(x => new IngredientViewModel(x)));
+						? _technology.Expensive.Unit.Ingredients.Select(IngredientViewModel.Create)
+						: _technology.Normal.Unit.Ingredients.Select(IngredientViewModel.Create));
 				}
 			};
 			_expensive = settings.ExpensiveMode;
@@ -219,8 +241,32 @@ namespace RecipeCalculator.ViewModels.Data
 			_ingredients = new BindableCollection<IngredientViewModel>((_expensive
 					? _technology.Expensive.Unit.Ingredients
 					: _technology.Normal.Unit.Ingredients)
-				.Select(x => new IngredientViewModel(x)));
-			_ingredientsMultiplier = _expensive ? (int)_technology.Expensive.Unit.Count : (int)_technology.Normal.Unit.Count;
+				.Select(IngredientViewModel.Create));
+			var countFormula = _expensive
+				? _technology.Expensive.Unit.CountFormula
+				: _technology.Normal.Unit.CountFormula;
+			if (countFormula == null)
+				_ingredientsMultiplier = _expensive
+					? (int) _technology.Expensive.Unit.Count
+					: (int) _technology.Normal.Unit.Count;
+			else
+			{
+				countFormula = $@"return {countFormula
+					.Replace("l", (_level ?? 1).ToString())
+					.Replace("L", (_level ?? 1).ToString())}";
+				var idx = 0;
+				do
+				{
+					idx = countFormula.IndexOf('(', idx);
+					if (idx < 0)
+						break;
+					if (idx > 0 && (char.IsDigit(countFormula[idx - 1]) || countFormula[idx - 1] == ')'))
+						countFormula = countFormula.Insert(idx, "*");
+					idx++;
+				} while (true);
+				var value = IoC.Get<FactorioEmulator>().Lua.DoString(countFormula);
+				_ingredientsMultiplier = (int)value.Number;
+			}
 			_researchTime = _expensive ? (int)_technology.Expensive.Unit.Time : (int)_technology.Normal.Unit.Time;
 			_effects = new BindableCollection<ModifierViewModel>((_expensive
 				                                                     ? _technology.Expensive.Effects
@@ -238,13 +284,14 @@ namespace RecipeCalculator.ViewModels.Data
 				NotifyOfPropertyChange(nameof(CanForceResearch));
 				NotifyOfPropertyChange(nameof(CanForceForget));
 			}
-			else if (e.OldItems?.Contains(this) ?? false)
+			else if ((e.OldItems?.Contains(this) ?? false) || e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
 			{
 				IsResearched = false;
 				NotifyOfPropertyChange(nameof(CanForget));
 				NotifyOfPropertyChange(nameof(CanForceResearch));
 				NotifyOfPropertyChange(nameof(CanForceForget));
 			}
+
 			if (e.NewItems?.Cast<TechnologyViewModel>().Intersect(Prerequisites).Any() ?? false)
 				NotifyOfPropertyChange(nameof(CanResearch));
 			if (e.OldItems?.Cast<TechnologyViewModel>().Intersect(Prerequisites).Any() ?? false)

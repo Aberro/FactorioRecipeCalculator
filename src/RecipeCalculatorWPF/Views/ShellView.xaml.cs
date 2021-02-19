@@ -1,8 +1,5 @@
 ﻿using System.ComponentModel;
-using System.Windows;
-using Caliburn.Micro;
 using ModernWpf;
-using ModernWpf.Controls;
 using IoC = RecipeCalculator.Utils.IoC;
 
 namespace RecipeCalculator.Views
@@ -17,22 +14,14 @@ namespace RecipeCalculator.Views
 			InitializeComponent();
 			var settings = IoC.Get<AppSettings>();
 			settings.PropertyChanged += SettingsOnMapChanged;
-			SetValue(ThemeManager.RequestedThemeProperty, settings.Theme);
+			SetValue(ThemeManager.RequestedThemeProperty, (ElementTheme)(uint)settings.Theme);
 		}
 		private void SettingsOnMapChanged(object sender, PropertyChangedEventArgs e)
 		{
 			if (e.PropertyName == nameof(AppSettings.Theme))
 			{
-				SetValue(ThemeManager.RequestedThemeProperty, IoC.Get<AppSettings>().Theme);
-				//this.Background = ModernWpf.ThemeManager.Current.
+				SetValue(ThemeManager.RequestedThemeProperty, (ElementTheme)(uint)IoC.Get<AppSettings>().Theme);
 			}
-		}
-
-		private void ShellView_OnLoaded(object sender, RoutedEventArgs e)
-		{
-			//var clone = Background.Clone();
-			//clone.Opacity = 0.5;
-			//Background = clone;
 		}
 	}
 }

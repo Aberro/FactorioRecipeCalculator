@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System.Collections.Concurrent;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Media;
@@ -14,6 +15,8 @@ namespace RecipeCalculator.ViewModels.Data
 {
 	public class FactorioIcon : PropertyChangedBase
 	{
+		private static readonly ConcurrentDictionary<string, FactorioIcon> IconsMap = new ConcurrentDictionary<string, FactorioIcon>();
+		public static FactorioIcon Empty { get; } = null!;
 		private readonly IconSpecification? _icon;
 		private readonly string? _path;
 		private readonly IModule? _module;
@@ -68,7 +71,38 @@ namespace RecipeCalculator.ViewModels.Data
 
 		public Color Tint { get; set; }
 
-		public FactorioIcon(string? iconPath, IModule module)
+		public static FactorioIcon Create(IconSpecification icon)
+		{
+			var path = icon.Icons[0].Icon;
+			if (!IconsMap.TryGetValue(path, out var result))
+			{
+				result = new FactorioIcon(icon);
+				while (!IconsMap.TryAdd(path, result))
+					if (IconsMap.TryGetValue(path, out var resultNew))
+					{
+						result = resultNew;
+						break;
+					}
+			}
+			return result;
+		}
+		public static FactorioIcon Create(string? iconPath, IModule module)
+		{
+			if (iconPath == null)
+				return Empty;
+			if (!IconsMap.TryGetValue(iconPath, out var result))
+			{
+				result = new FactorioIcon(iconPath, module);
+				while (!IconsMap.TryAdd(iconPath, result))
+					if (IconsMap.TryGetValue(iconPath, out var resultNew))
+					{
+						result = resultNew;
+						break;
+					}
+			}
+			return result;
+		}
+		private FactorioIcon(string? iconPath, IModule module)
 		{
 			_path = iconPath;
 			_module = module;
@@ -81,8 +115,6 @@ namespace RecipeCalculator.ViewModels.Data
 			{
 				var iconData = _icon.Icons.FirstOrDefault();
 				if (iconData == null) return;
-				if (iconData.Icon.Contains("automation"))
-					new object();
 				path = iconData.Icon;
 			}
 			else if (_path != null)

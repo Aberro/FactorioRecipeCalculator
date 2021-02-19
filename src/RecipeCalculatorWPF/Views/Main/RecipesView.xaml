@@ -1,12 +1,47 @@
 ﻿<UserControl x:Class="RecipeCalculator.Views.Main.RecipesView"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:RecipeCalculator.Views.Main"
-             mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-            
-    </Grid>
+			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+			 xmlns:ui="http://schemas.modernwpf.com/2019"
+			 xmlns:cal="http://caliburnmicro.com"
+			 xmlns:vm="clr-namespace:RecipeCalculator.ViewModels.Main"
+			 xmlns:data="clr-namespace:RecipeCalculator.Views.Data"
+			 mc:Ignorable="d" 
+			 d:DesignHeight="450" d:DesignWidth="800" d:DataContext="{d:DesignInstance Type={x:Type vm:RecipesViewModel}}">
+	<Grid>
+		<ui:SplitView x:Name="FactoriesSplitView" DisplayMode="CompactInline" IsPaneOpen="True" OpenPaneLength="300" PaneClosed="FactoriesSplitView_PaneChanged" PaneOpened="FactoriesSplitView_PaneChanged">
+			<ui:SplitView.Pane>
+				<DockPanel>
+					<StackPanel DockPanel.Dock="Bottom" Height="100"></StackPanel>
+					<Border DockPanel.Dock="Top" BorderBrush="White" BorderThickness="1">
+						<DockPanel>
+							<Grid DockPanel.Dock="Top" HorizontalAlignment="Stretch" Background="{ui:ThemeResource CommandBarBackground}">
+								<ui:CommandBar HorizontalAlignment="Left">
+									<ui:AppBarToggleButton IsChecked="True" x:Name="OpenCloseFactories" Icon="Switch" Checked="AppBarToggleButton_CheckedChanged" Unchecked="AppBarToggleButton_CheckedChanged"/>
+									<ui:AppBarSeparator/>
+									<ui:AppBarButton Icon="Add" Label="Add" LabelPosition="Collapsed" cal:Message.Attach="AddFactory"></ui:AppBarButton>
+									<ui:AppBarButton Icon="Delete" Label="Delete" LabelPosition="Collapsed" cal:Message.Attach="DeleteFactory"></ui:AppBarButton>
+								</ui:CommandBar>
+							</Grid>
+							<TreeView x:Name="Factories" ItemsSource="{Binding Factories}" ScrollViewer.VerticalScrollBarVisibility="Visible" cal:Message.Attach="[Event SelectedItemChanged] = [Action SelectedItemChanged($eventArgs)]">
+								<TreeView.ItemTemplate>
+									<HierarchicalDataTemplate ItemsSource="{Binding SubFactories}">
+										<Button>
+											<StackPanel>
+												<data:FactorioIcon DataContext="{Binding Icon}"/>
+												<TextBlock Text="{Binding Name}"/>
+											</StackPanel>
+										</Button>
+									</HierarchicalDataTemplate>
+								</TreeView.ItemTemplate>
+							</TreeView>
+						</DockPanel>
+					</Border>
+				</DockPanel>
+			</ui:SplitView.Pane>
+			<ContentControl Margin="20" Content="{Binding SelectedFactory}" cal:View.Model="{Binding SelectedFactory}"/>
+			<!--<data:FactoryView DataContext="{Binding SelectedFactory}"/>-->
+		</ui:SplitView>
+	</Grid>
 </UserControl>

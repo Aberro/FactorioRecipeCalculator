@@ -11,7 +11,7 @@ namespace RecipeCalculator.Converters
 	{
 		public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
 		{
-			return values.OfType<bool>().Aggregate((x, y) => x || y);
+			return values.OfType<bool>().Any() && values.OfType<bool>().Aggregate((x, y) => x || y);
 		}
 
 		public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)

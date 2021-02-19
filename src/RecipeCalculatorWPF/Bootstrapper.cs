@@ -14,6 +14,7 @@ namespace RecipeCalculator
 
 		public Bootstrapper()
 		{
+			//FactorioIcon.Init();
 			Initialize();
 		}
 
@@ -23,6 +24,15 @@ namespace RecipeCalculator
 			_container.Singleton<IWindowManager, WindowManager>();
 			_container.Singleton<ShellViewModel>();
 			_container.RegisterInstance(typeof(SimpleContainer), null, _container);
+			//ViewModelLocator.AddNamespaceMapping("RecipeCalculator.Views", "RecipeCalculatorCore.ViewModels");
+			//ViewModelLocator.AddNamespaceMapping("RecipeCalculator.Views.Main", "RecipeCalculator.ViewModels.Main");
+			//ViewModelLocator.AddNamespaceMapping("RecipeCalculator.Views.Data", "RecipeCalculator.ViewModels.Data");
+			//ViewModelLocator.AddNamespaceMapping("RecipeCalculator.Views.Forms", "RecipeCalculator.ViewModels.Forms");
+			//ViewLocator.AddSubNamespaceMapping("RecipeCalculatorCore.ViewModels.*", "RecipeCalculator.Views");
+			//ViewLocator.AddNamespaceMapping("RecipeCalculatorCore.ViewModels", "RecipeCalculator.Views");
+			//ViewLocator.AddNamespaceMapping("RecipeCalculatorCore.ViewModels.Main", "RecipeCalculator.Views.Main");
+			//ViewLocator.AddNamespaceMapping("RecipeCalculatorCore.ViewModels.Data", "RecipeCalculator.Views.Data");
+			//ViewLocator.AddNamespaceMapping("RecipeCalculatorCore.ViewModels.Forms", "RecipeCalculator.Views.Forms");
 		}
 
 		protected override void OnStartup(object sender, StartupEventArgs e)
@@ -86,5 +96,25 @@ namespace RecipeCalculator
 		{
 			_container.Unregistered -= handler;
 		}
+		/// <summary>
+		/// Locates the view model, locates the associate view, binds them and shows it as the root view.
+		/// </summary>
+		/// <param name="viewModelType">The view model type.</param>
+		/// <param name="settings">The optional window settings.</param>
+		//protected new async Task DisplayRootViewForAsync(Type viewModelType, IDictionary<string, object>? settings = null)
+		//{
+		//	var windowManager = Caliburn.Micro.IoC.Get<IWindowManager>();
+		//	await windowManager.ShowWindowAsync(Caliburn.Micro.IoC.GetInstance(viewModelType, null), null, settings);
+		//}
+
+		/// <summary>
+		/// Locates the view model, locates the associate view, binds them and shows it as the root view.
+		/// </summary>
+		/// <typeparam name="TViewModel">The view model type.</typeparam>
+		/// <param name="settings">The optional window settings.</param>
+		//protected new Task DisplayRootViewFor<TViewModel>(IDictionary<string, object>? settings = null)
+		//{
+		//	return DisplayRootViewForAsync(typeof(TViewModel), settings);
+		//}
 	}
 }

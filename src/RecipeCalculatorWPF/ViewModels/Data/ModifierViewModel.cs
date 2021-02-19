@@ -37,7 +37,7 @@ namespace RecipeCalculator.ViewModels.Data
 					var product = (settings.ExpensiveMode
 						? unlockRecipe.Recipe.Expensive.Results
 						: unlockRecipe.Recipe.Normal.Results).First();
-					Icon = new FactorioIcon(product switch
+					Icon = FactorioIcon.Create(product switch
 					{
 						IItemProduct item => item.Item.Icon,
 						IFluidProduct fluid => fluid.Fluid.Icon,
