@@ -29,7 +29,8 @@ namespace RecipeCalculator.ViewModels.Data
 		{
 			_icon = icon;
 		}
-
+		public string? Path => _path ?? _icon?.Icons.First().Icon;
+		public IModule? Module => _module;
 		public ImageSource? Image
 		{
 			get
@@ -85,6 +86,12 @@ namespace RecipeCalculator.ViewModels.Data
 					}
 			}
 			return result;
+		}
+		public static FactorioIcon? Create(string path)
+		{
+			if (IconsMap.TryGetValue(path, out var result))
+				return result;
+			return null;
 		}
 		public static FactorioIcon Create(string? iconPath, IModule module)
 		{

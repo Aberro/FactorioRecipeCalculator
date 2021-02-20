@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
+using System.Runtime.Serialization;
 using System.Threading.Tasks;
-using RecipeCalculator.Utils;
-using RecipeCalculator.ViewModels.Data;
-using RecipeCalculator.ViewModels.Main;
+using JetBrains.Annotations;
 using Utf8Json;
 using Utf8Json.Resolvers;
 
@@ -13,13 +11,77 @@ namespace RecipeCalculator.Models
 {
 	public class Project
 	{
-		private class ProjectModel
+		public class ProjectModel
 		{
-			public readonly List<TechnologyModel> ResearchedTechnologies = new List<TechnologyModel>();
+			[UsedImplicitly]
+			[DataMember(Name = "researched_technologies")]
+			private readonly List<TechnologyModel> _researchedTechnologies = new List<TechnologyModel>();
+			[UsedImplicitly]
+			[DataMember(Name = "factories")]
+			private readonly List<SubFactoryModel> _factories = new List<SubFactoryModel>();
+			[IgnoreDataMember]
+			// ReSharper disable once ConvertToAutoProperty
+			public List<TechnologyModel> ResearchedTechnologies => _researchedTechnologies;
+			[IgnoreDataMember]
+			// ReSharper disable once ConvertToAutoProperty
+			public List<SubFactoryModel> Factories => _factories;
 		}
-		private class TechnologyModel
+
+		public class TechnologyModel
 		{
-			public string Name = null!;
+			[UsedImplicitly]
+			public string Name { get; set; }
+
+			public TechnologyModel(string name)
+			{
+				Name = name;
+			}
+		}
+		public class SubFactoryModel
+		{
+			[UsedImplicitly]
+			[DataMember(Name = "subfactories")]
+			private List<SubFactoryModel> _subFactories = new List<SubFactoryModel>();
+			[UsedImplicitly]
+			[DataMember(Name = "TargetProducts")]
+			private List<(string, double)> _products = new List<(string, double)>();
+			[UsedImplicitly]
+			[DataMember(Name = "Ingredients")]
+			private List<(string, double)> _ingredients = new List<(string, double)>();
+
+			[UsedImplicitly]
+			public double Amount { get; set; }
+
+			[UsedImplicitly]
+			public string? Name { get; set; }
+			[UsedImplicitly]
+			public string? RecipeName { get; set; }
+
+			[UsedImplicitly]
+			public string? Icon { get; set; }
+
+			[UsedImplicitly]
+			public string? CraftingMachine { get; set; }
+
+			[IgnoreDataMember]
+			// ReSharper disable once ConvertToAutoProperty
+			public List<SubFactoryModel> SubFactories => _subFactories;
+
+			[IgnoreDataMember]
+			// ReSharper disable once ConvertToAutoProperty
+			public List<(string ItemName, double Amount)> Products => _products;
+
+			[IgnoreDataMember]
+			// ReSharper disable once ConvertToAutoProperty
+			public List<(string ItemName, double Amount)> Ingredients => _ingredients;
+
+			public SubFactoryModel(double amount, string? craftingMachine, string name, string? icon)
+			{
+				Amount = amount;
+				CraftingMachine = craftingMachine;
+				Name = name;
+				Icon = icon;
+			}
 		}
 
 		private ProjectModel _project = null!;
@@ -27,54 +89,20 @@ namespace RecipeCalculator.Models
 		private TaskCompletionSource<bool>? _currentlySaving;
 		private readonly object _synchronizationObject = new object();
 		private readonly string _path;
+		public ProjectModel Model => _project;
+		public Task Loading => _loading.Task;
 		public Project(string path)
 		{
 			_path = path;
 			JsonSerializer.SetDefaultResolver(StandardResolver.AllowPrivateExcludeNullSnakeCase);
-			// First, wait for both recipes and technologies to load and initialize
-			Task.WhenAll(IoC.Get<TechnologiesViewModel>().Loading, IoC.Get<RecipesViewModel>().Loading)
-				// then, wait for project data to load
-				.ContinueWith(async (task) => await TryLoadProject())
-				// Finally, signal about completion
-				.ContinueWith(async (task) =>
-				{
-					await task.Result;
-					FinishLoading();
-				});
+			TryLoadProject();
 		}
-		private void FinishLoading()
+		public void Save()
 		{
-			var technologiesVM = IoC.Get<TechnologiesViewModel>();
-			technologiesVM.ResearchedTechnologies.CollectionChanged += ResearchedTechnologies_CollectionChanged;
-			_loading.SetResult(true);
+			SaveProject(0);
 		}
 
-		private void ResearchedTechnologies_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-		{
-			if(e.OldItems != null)
-				_project.ResearchedTechnologies.RemoveAll(x =>
-					e.OldItems
-						.Cast<TechnologyViewModel>()
-						.Any(y => string.Equals(x.Name, y.Name)));
-			if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
-			{
-				_project.ResearchedTechnologies.Clear();
-			}
-			if(e.NewItems != null)
-				_project.ResearchedTechnologies.AddRange(
-					e.NewItems
-						.Cast<TechnologyViewModel>()
-						// Exclude things that already exists in our list
-						.Where(x
-							=> _project.ResearchedTechnologies
-								.FirstOrDefault(y => y.Name == x.Name) == null)
-						// Convert to simplified model type
-						.Select(x => new TechnologyModel() {Name = x.Name}));
-			if(_loading.Task.IsCompleted)
-				SaveProject();
-		}
-
-		private async Task TryLoadProject()
+		private async void TryLoadProject()
 		{
 			if (File.Exists(_path))
 			{
@@ -82,30 +110,21 @@ namespace RecipeCalculator.Models
 				{
 					await using var fileStream = File.Open(_path, FileMode.Open, FileAccess.Read, FileShare.Read);
 					_project = await JsonSerializer.DeserializeAsync<ProjectModel>(fileStream);
-					var technologiesVM = IoC.Get<TechnologiesViewModel>();
-					technologiesVM.ForgetEverything();
-					foreach (var tech in _project.ResearchedTechnologies)
-					{
-						var techVM = technologiesVM.Technologies.FirstOrDefault(x => x.Name == tech.Name);
-						technologiesVM.ForceResearch(techVM);
-					}
-					return;
 				}
 				catch
 				{
-					// ignored
+					_project = new ProjectModel();
 				}
 			}
-			_project = new ProjectModel();
+			_loading.SetResult(true);
 		}
 		private async void SaveProject(int attempt = 0)
 		{
 			if (!_loading.Task.IsCompleted)
-				throw new InvalidOperationException();
-			TaskCompletionSource<bool>? tcs;
+				return;
 			lock (_synchronizationObject)
 			{
-				tcs = _currentlySaving;
+				var tcs = _currentlySaving;
 				if (tcs != null)
 				{
 					// If false, this is already a retry, so no there's no point in retrying again, as all data should already be saved.
@@ -122,11 +141,16 @@ namespace RecipeCalculator.Models
 			}
 			await using var fileStream = File.Open(_path, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
 			fileStream.SetLength(0);
-			await JsonSerializer.SerializeAsync(fileStream, _project);
+			await using var writer = new StreamWriter(fileStream);
+			string json = null!;
+			await Task.Run(() => json = JsonSerializer.ToJsonString(_project));
+			await writer.WriteAsync(JsonSerializer.PrettyPrint(json));
+			//await .Seri.SerializeAsync(fileStream, _project);
 			if (_currentlySaving == null)
 			{
 				throw new ApplicationException();
 			}
+			writer.Close();
 			fileStream.Close();
 			_currentlySaving.SetResult(true);
 			_currentlySaving = null;

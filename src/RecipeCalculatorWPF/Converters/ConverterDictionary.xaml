@@ -8,5 +8,6 @@
 	<local:ColorToBrushConverter x:Key="ColorToBrushConverter"/>
 	<local:LazyValueConverter x:Key="LazyValueConverter" />
 	<local:ColorHSLConverter x:Key="ColorHSLConverter" />
+	<local:CollectionViewConverter x:Key="CollectionViewConverter" />
 	<!--<local:LocalizedStringConverter x:Key="LocalizedStringConverter" />-->
 </ResourceDictionary>

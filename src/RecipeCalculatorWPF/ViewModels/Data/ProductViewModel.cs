@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Concurrent;
 using Caliburn.Micro;
 using FactorioModLoader.Prototypes;
 
@@ -7,21 +6,11 @@ namespace RecipeCalculator.ViewModels.Data
 {
 	public class ProductViewModel : PropertyChangedBase
 	{
-		private class ProductStub : IProduct
-		{
-			public bool ShowDetailsInRecipeTooltip { get; } = false;
-		}
-
-		private static readonly ConcurrentDictionary<string, ProductViewModel> ProductsMap =
-			new ConcurrentDictionary<string, ProductViewModel>();
-
-		public IProduct Product { get; }
-		public double Amount { get; }
+		public virtual double Amount { get; }
 		public ItemViewModel Item { get; }
 		public SubgroupViewModel Subgroup { get; }
 		private ProductViewModel(IProduct product)
 		{
-			Product = product;
 			switch (product)
 			{
 				case IItemProduct item:
@@ -38,35 +27,30 @@ namespace RecipeCalculator.ViewModels.Data
 			Subgroup = Item.Subgroup;
 		}
 
-		public ProductViewModel(ItemViewModel product, double amount)
+		protected ProductViewModel(ItemViewModel product, double amount)
 		{
 			Item = product;
 			Subgroup = product.Subgroup;
 			Amount = amount;
-			Product = new ProductStub();
+		}
+		protected ProductViewModel(ProductViewModel copyFrom)
+		{
+			Item = copyFrom.Item;
+			Subgroup = copyFrom.Subgroup;
+			Amount = copyFrom.Amount;
 		}
 
+		public static ProductViewModel Create(ItemViewModel product, double amount)
+		{
+			return new ProductViewModel(product, amount);
+		}
 		public static ProductViewModel Create(IProduct product)
 		{
-			var name = product switch
-			{
-				IItemProduct item => item.Item.Name,
-				IFluidProduct fluid => fluid.Fluid.Name,
-				_ => throw new NotSupportedException("Unknown product type!")
-			};
-			if (!ProductsMap.TryGetValue(name, out var result))
-			{
-				result = new ProductViewModel(product);
-				while (!ProductsMap.TryAdd(name, result))
-				{
-					if (ProductsMap.TryGetValue(name, out var resultNew))
-					{
-						result = resultNew;
-						break;
-					}
-				}
-			}
-			return result;
+			return new ProductViewModel(product);
+		}
+		public static ProductViewModel Create(ProductViewModel copyFrom)
+		{
+			return new ProductViewModel(copyFrom);
 		}
 	}
 }

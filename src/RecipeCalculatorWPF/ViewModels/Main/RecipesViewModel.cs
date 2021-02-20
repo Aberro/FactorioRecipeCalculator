@@ -1,9 +1,12 @@
 ﻿using System;
+using System.Collections.Specialized;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using Caliburn.Micro;
 using FactorioModLoader;
+using JetBrains.Annotations;
+using RecipeCalculator.Models;
 using RecipeCalculator.ViewModels.Data;
 using RecipeCalculator.ViewModels.Forms;
 using IoC = RecipeCalculator.Utils.IoC;
@@ -44,34 +47,65 @@ namespace RecipeCalculator.ViewModels.Main
 			// ReSharper disable once VirtualMemberCallInConstructor
 			DisplayName = "Recipes";
 			IoC.AwaitForService<FactorioEmulator>().ContinueWith(FactorioEmulatorRegistered);
+			Factories.CollectionChanged += Factories_CollectionChanged;
 		}
+
+		private void Factories_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+		{
+			var project = IoC.Get<Project>();
+			if ((e.Action == NotifyCollectionChangedAction.Add 
+			     || e.Action == NotifyCollectionChangedAction.Replace)
+				&& e.NewItems != null)
+			{
+				project.Model.Factories.AddRange(e.NewItems.Cast<FactoryViewModel>().Select(x => x.Model));
+			}
+			else if ((e.Action == NotifyCollectionChangedAction.Remove
+			     || e.Action == NotifyCollectionChangedAction.Replace)
+			    && e.OldItems != null)
+			{
+				project.Model.Factories.RemoveAll(x =>
+					e.OldItems.Cast<FactoryViewModel>().Select(y => y.Model).Contains(x));
+			}
+			else if (e.Action == NotifyCollectionChangedAction.Reset)
+			{
+				project.Model.Factories.Clear();
+				project.Model.Factories.AddRange(Factories.Select(x => x.Model));
+			}
+			else
+				throw new ApplicationException("Unknown change");
+		}
+		[UsedImplicitly]
 		public async void AddFactory()
 		{
-			var model = new ChooseProductViewModel();
-			var dialog = await IoC.Get<IWindowManager>().ShowDialogAsync(model);
+			var choose = new ChooseProductViewModel();
+			var dialog = await IoC.Get<IWindowManager>().ShowDialogAsync(choose);
 			if (dialog ?? false)
 			{
-				if (model.Selected != null)
+				if (choose.Selected != null)
 				{
-					var factory = new FactoryViewModel(model.Selected);
+					var factory = new FactoryViewModel(choose.Selected);
 					Factories.Add(factory);
 					SelectedFactory = factory;
 				}
 			}
+			IoC.Get<Project>().Save();
 		}
+		[UsedImplicitly]
 		public void DeleteFactory()
 		{
-
+			// TODO: show "yes/no" dialog
+			IoC.Get<Project>().Save();
 		}
+		[UsedImplicitly]
 		public void SelectedItemChanged(RoutedPropertyChangedEventArgs<object> eventArgs)
 		{
 			SelectedFactory = eventArgs.NewValue as SubFactoryViewModel;
 		}
 		private void FactorioEmulatorRegistered(Task task)
 		{
-
 			_emulator = IoC.Get<FactorioEmulator>();
-			_emulator.Loading.ContinueWith((_) =>
+			var project = IoC.Get<Project>();
+			_emulator.Loading.ContinueWith(async (_) =>
 			{
 				if (_emulator.Data == null)
 					throw new ApplicationException();
@@ -85,10 +119,61 @@ namespace RecipeCalculator.ViewModels.Main
 								? !x.Expensive.Hidden
 								: !x.Normal.Hidden)
 						.Select(RecipeViewModel.Create));
-
+				await project.Loading;
+				Factories.AddRange(
+					project.Model.Factories.Select(x => CreateSubFactoryFromModel(x, true)).Where(x => x != null).Cast<FactoryViewModel>());
 				IsEnabled = true;
 				_loading.SetResult(true);
 			});
+		}
+		private SubFactoryViewModel? CreateSubFactoryFromModel(Project.SubFactoryModel model)
+		{
+			return CreateSubFactoryFromModel(model, false);
+		}
+		private SubFactoryViewModel? CreateSubFactoryFromModel(Project.SubFactoryModel model, bool isRootFactory)
+		{
+			SubFactoryViewModel result;
+			if (isRootFactory)
+			{
+				result = new FactoryViewModel(model.Name ?? "", model.Icon != null ? FactorioIcon.Create(model.Icon) ?? FactorioIcon.Empty : FactorioIcon.Empty);
+			}
+			else if (!string.IsNullOrEmpty(model.RecipeName) && !string.IsNullOrEmpty(model.CraftingMachine) && !(model.SubFactories?.Any() ?? false))
+			{
+				var recipe = RecipeViewModel.Create(model.RecipeName);
+				if (recipe == null)
+					return null;
+				var craftingMachine = CraftingMachineViewModel.Create(model.CraftingMachine);
+				result = new RecipeSubFactoryViewModel(recipe, craftingMachine);
+			}
+			else
+			{
+				result = new SubFactoryViewModel(model.Name ?? "", model.Icon != null ? FactorioIcon.Create(model.Icon) ?? FactorioIcon.Empty : FactorioIcon.Empty);
+			}
+			if (!(result is RecipeSubFactoryViewModel))
+			{
+				foreach (var product in model.Products)
+				{
+					var itemVM = ItemViewModel.Create(product.ItemName);
+					if (itemVM == null)
+						continue;
+					var productVM = ProductViewModel.Create(itemVM, product.Amount);
+					result.ResultItems.Add(productVM);
+				}
+				foreach (var ingredient in model.Ingredients)
+				{
+					var itemVM = ItemViewModel.Create(ingredient.ItemName);
+					if (itemVM == null)
+						continue;
+					var ingredientVM = IngredientViewModel.Create(itemVM, ingredient.Amount);
+					result.IngredientItems.Add(ingredientVM);
+				}
+			}
+			// ReSharper nullability bug_
+			// ReSharper disable once RedundantEnumerableCastCall
+			result.SubFactories.AddRange(model.SubFactories.Select(CreateSubFactoryFromModel).Where(x => x != null).Cast<SubFactoryViewModel>());
+			result.Amount = model.Amount;
+			result.Solve();
+			return result;
 		}
 	}
 }

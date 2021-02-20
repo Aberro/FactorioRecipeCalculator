@@ -10,6 +10,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using RecipeCalculator.ViewModels.Data;
 
 namespace RecipeCalculator.Views.Main
 {
@@ -33,6 +34,11 @@ namespace RecipeCalculator.Views.Main
 		{
 			if(OpenCloseFactories != null)
 				OpenCloseFactories.IsChecked = FactoriesSplitView.IsPaneOpen;
+		}
+
+		private void FilteredSubFactories_Filter(object sender, FilterEventArgs e)
+		{
+			e.Accepted = !(e.Item is RecipeSubFactoryViewModel);
 		}
 	}
 }

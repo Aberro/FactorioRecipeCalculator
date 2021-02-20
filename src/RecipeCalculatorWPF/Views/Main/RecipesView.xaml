@@ -6,7 +6,8 @@
 			 xmlns:ui="http://schemas.modernwpf.com/2019"
 			 xmlns:cal="http://caliburnmicro.com"
 			 xmlns:vm="clr-namespace:RecipeCalculator.ViewModels.Main"
-			 xmlns:data="clr-namespace:RecipeCalculator.Views.Data"
+			 xmlns:views="clr-namespace:RecipeCalculator.Views.Data"
+			 xmlns:data="clr-namespace:RecipeCalculator.ViewModels.Data"
 			 mc:Ignorable="d" 
 			 d:DesignHeight="450" d:DesignWidth="800" d:DataContext="{d:DesignInstance Type={x:Type vm:RecipesViewModel}}">
 	<Grid>
@@ -25,14 +26,19 @@
 								</ui:CommandBar>
 							</Grid>
 							<TreeView x:Name="Factories" ItemsSource="{Binding Factories}" ScrollViewer.VerticalScrollBarVisibility="Visible" cal:Message.Attach="[Event SelectedItemChanged] = [Action SelectedItemChanged($eventArgs)]">
+								<TreeView.Resources>
+									<CollectionViewSource x:Key="FilteredSubFactories" Filter="FilteredSubFactories_Filter">
+
+									</CollectionViewSource>
+								</TreeView.Resources>
 								<TreeView.ItemTemplate>
-									<HierarchicalDataTemplate ItemsSource="{Binding SubFactories}">
-										<Button>
-											<StackPanel>
-												<data:FactorioIcon DataContext="{Binding Icon}"/>
-												<TextBlock Text="{Binding Name}"/>
-											</StackPanel>
-										</Button>
+									<!--<HierarchicalDataTemplate ItemsSource="{Binding SubFactories}">-->
+									<HierarchicalDataTemplate ItemsSource="{Binding SubFactories, Converter={StaticResource CollectionViewConverter}, ConverterParameter={StaticResource FilteredSubFactories}}">
+										
+										<StackPanel Orientation="Horizontal">
+											<views:FactorioIcon DataContext="{Binding Icon}" Width="40" Height="40"/>
+											<TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+										</StackPanel>
 									</HierarchicalDataTemplate>
 								</TreeView.ItemTemplate>
 							</TreeView>

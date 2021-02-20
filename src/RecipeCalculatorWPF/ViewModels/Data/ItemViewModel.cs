@@ -22,6 +22,12 @@ namespace RecipeCalculator.ViewModels.Data
 		public SubgroupViewModel Subgroup { get; }
 		public string Order { get; }
 
+		public static ItemViewModel? Create(string name)
+		{
+			if (ItemsMap.TryGetValue(name, out var result))
+				return result;
+			return null;
+		}
 		public static ItemViewModel Create(IItem item)
 		{
 			if (!ItemsMap.TryGetValue(item.Name, out var result))

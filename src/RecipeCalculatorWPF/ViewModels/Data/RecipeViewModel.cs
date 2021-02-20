@@ -4,7 +4,7 @@ using Caliburn.Micro;
 using FactorioModLoader.Prototypes;
 using System.Collections.Generic;
 using System.Linq;
-using RecipeCalculator.Utils;
+using FactorioModLoader;
 using IoC = Caliburn.Micro.IoC;
 
 namespace RecipeCalculator.ViewModels.Data
@@ -12,31 +12,18 @@ namespace RecipeCalculator.ViewModels.Data
 	public class RecipeViewModel : PropertyChangedBase
 	{
 		private static readonly ConcurrentDictionary<string, RecipeViewModel> RecipesMap = new ConcurrentDictionary<string, RecipeViewModel>();
-		private readonly IObservableCollection<RecipeViewModel> _ingredientRecipes = new BindableCollection<RecipeViewModel>();
-		private readonly IObservableCollection<RecipeViewModel> _resultRecipes = new BindableCollection<RecipeViewModel>();
-		private CraftingMachineViewModel _craftingMachine;
 		public IRecipe Recipe { get; }
 		public FactorioIcon Icon { get; }
 		//public ItemViewModel Producer { get; }
 		public IEnumerable<ProductViewModel> Results { get; }
 		public IEnumerable<IngredientViewModel> Ingredients { get; }
-		public IReadOnlyObservableCollection<RecipeViewModel> IngredientRecipes =>
-			new ReadOnlyObservableCollection<RecipeViewModel>(_ingredientRecipes);
-		public IReadOnlyObservableCollection<RecipeViewModel> ResultRecipes =>
-			new ReadOnlyObservableCollection<RecipeViewModel>(_resultRecipes);
 		public RecipeCategoryViewModel Category { get; }
 		public SubgroupViewModel Subgroup { get; }
 		public string Order { get; }
-		public double Multiplier { get; }
-		public CraftingMachineViewModel CraftingMachine
-		{
-			get => _craftingMachine;
-			set
-			{
-				_craftingMachine = value;
-				NotifyOfPropertyChange();
-			}
-		}
+		public string Name => Recipe.Name;
+		public string LocalizedName { get; }
+		public string LocalizedDescription { get; }
+		public IEnumerable<CraftingMachineViewModel> CraftingMachines => Category.CraftingMachines;
 		public static RecipeViewModel Create(IRecipe recipe)
 		{
 			if (!RecipesMap.TryGetValue(recipe.Name, out var result))
@@ -54,10 +41,18 @@ namespace RecipeCalculator.ViewModels.Data
 			}
 			return result;
 		}
+		public static RecipeViewModel? Create(string name)
+		{
+			if (RecipesMap.TryGetValue(name, out var result))
+				return result;
+			return null;
+		}
 		private RecipeViewModel(IRecipe recipe)
 		{
 			Recipe = recipe;
-			var expensive = IoC.Get<AppSettings>().ExpensiveMode;
+			var settings = IoC.Get<AppSettings>();
+			var emulator = IoC.Get<FactorioEmulator>();
+			var expensive = settings.ExpensiveMode;
 			var mainProduct = expensive
 				? recipe.Expensive.MainProduct ?? recipe.Expensive.Results.FirstOrDefault()
 				: recipe.Normal.MainProduct ?? recipe.Normal.Results.FirstOrDefault();
@@ -81,7 +76,8 @@ namespace RecipeCalculator.ViewModels.Data
 			Results = (expensive ? recipe.Expensive.Results : recipe.Normal.Results).Select(ProductViewModel.Create).ToArray();
 			Order = recipe.Order ?? "";
 			Subgroup.AddRecipe(this);
-			_craftingMachine = Category.CraftingMachines[0];
+			LocalizedName = recipe.LocalisedName != null ? emulator.LocalizeString(settings.Locale, recipe.LocalisedName) : "";
+			LocalizedDescription = recipe.LocalisedDescription != null ? emulator.LocalizeString(settings.Locale, recipe.LocalisedDescription) : "";
 		}
 	}
 }

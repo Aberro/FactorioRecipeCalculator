@@ -1,12 +1,14 @@
 ﻿#nullable enable
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using Caliburn.Micro;
 using FactorioModLoader;
 using FactorioModLoader.Prototypes;
 using JetBrains.Annotations;
+using RecipeCalculator.Models;
 using RecipeCalculator.ViewModels.Main;
 using RecipeCalculator.Views.Graph;
 using IoC = RecipeCalculator.Utils.IoC;
@@ -277,21 +279,34 @@ namespace RecipeCalculator.ViewModels.Data
 
 		private void ResearchedTechnologies_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
 		{
-			if (e.NewItems?.Contains(this) ?? false)
+			if (e.Action == NotifyCollectionChangedAction.Reset)
+			{
+				IsResearched = _owner.ResearchedTechnologies.Contains(this);
+				NotifyOfPropertyChange(nameof(CanForget));
+				NotifyOfPropertyChange(nameof(CanForceResearch));
+				NotifyOfPropertyChange(nameof(CanForceForget));
+				if(_owner.ResearchedTechnologies.Intersect(Prerequisites).Any())
+					NotifyOfPropertyChange(nameof(CanResearch));
+				if (_owner.ResearchedTechnologies.Any(x => x.Prerequisites.Contains(this)))
+					NotifyOfPropertyChange(nameof(CanForget));
+				return;
+			}
+			if ((e.Action == NotifyCollectionChangedAction.Add || e.Action == NotifyCollectionChangedAction.Replace)
+			    && (e.NewItems?.Contains(this) ?? false))
 			{
 				IsResearched = true;
 				NotifyOfPropertyChange(nameof(CanForget));
 				NotifyOfPropertyChange(nameof(CanForceResearch));
 				NotifyOfPropertyChange(nameof(CanForceForget));
 			}
-			else if ((e.OldItems?.Contains(this) ?? false) || e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
+			if ((e.Action == NotifyCollectionChangedAction.Remove || e.Action == NotifyCollectionChangedAction.Replace)
+			    && (e.OldItems?.Contains(this) ?? false))
 			{
 				IsResearched = false;
 				NotifyOfPropertyChange(nameof(CanForget));
 				NotifyOfPropertyChange(nameof(CanForceResearch));
 				NotifyOfPropertyChange(nameof(CanForceForget));
 			}
-
 			if (e.NewItems?.Cast<TechnologyViewModel>().Intersect(Prerequisites).Any() ?? false)
 				NotifyOfPropertyChange(nameof(CanResearch));
 			if (e.OldItems?.Cast<TechnologyViewModel>().Intersect(Prerequisites).Any() ?? false)
@@ -306,21 +321,25 @@ namespace RecipeCalculator.ViewModels.Data
 		public void Research()
 		{
 			_owner.Research(this);
+			IoC.Get<Project>().Save();
 		}
 		[UsedImplicitly]
 		public void ForceResearch()
 		{
 			_owner.ForceResearch(this);
+			IoC.Get<Project>().Save();
 		}
 		[UsedImplicitly]
 		public void Forget()
 		{
 			_owner.Forget(this);
+			IoC.Get<Project>().Save();
 		}
 		[UsedImplicitly]
 		public void ForceForget()
 		{
 			_owner.ForceForget(this);
+			IoC.Get<Project>().Save();
 		}
 		private void TechnologiesViewModelOnPropertyChanged(object sender, PropertyChangedEventArgs e)
 		{

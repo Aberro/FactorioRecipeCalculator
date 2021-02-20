@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Caliburn.Micro;
 using FactorioModLoader;
 using JetBrains.Annotations;
+using RecipeCalculator.Models;
 using RecipeCalculator.ViewModels.Data;
 using IoC = RecipeCalculator.Utils.IoC;
 
@@ -27,6 +28,31 @@ namespace RecipeCalculator.ViewModels.Main
 			DisplayName = "Technologies";
 			IoC.AwaitForService<FactorioEmulator>().ContinueWith(FactorioEmulatorRegistered);
 			_researchedTechnologies = new BindableCollection<TechnologyViewModel>();
+			_researchedTechnologies.CollectionChanged += ResearchedTechnologies_CollectionChanged;
+		}
+
+		private void ResearchedTechnologies_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+		{
+			var project = IoC.Get<Project>();
+			if (project.Loading.IsCompleted && this.Loading.IsCompleted)
+			{
+				var list = project.Model.ResearchedTechnologies;
+				if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)
+				{
+					list.Clear();
+					list.AddRange(ResearchedTechnologies.Select(x => new Project.TechnologyModel(x.Name)));
+				}
+				else if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add ||
+				    e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Replace)
+				{
+					list.AddRange(e.NewItems.Cast<TechnologyViewModel>().Select(x => new Project.TechnologyModel(x.Name)));
+				}
+				else if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Remove ||
+				         e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Replace)
+				{
+					list.RemoveAll(x => e.OldItems.Cast<TechnologyViewModel>().Any(y => y.Name.Equals(x.Name)));
+				}
+			}
 		}
 
 		public IObservableCollection<TechnologyViewModel> Technologies
@@ -72,13 +98,14 @@ namespace RecipeCalculator.ViewModels.Main
 		private void FactorioEmulatorRegistered(Task task)
 		{
 			_emulator = IoC.Get<FactorioEmulator>();
+			var project = IoC.Get<Project>();
 			_emulator.Loading.ContinueWith((_) =>
 			{
 				IsEnabled = true;
 				IsEnabled = true;
 				if (_emulator.Data == null)
 					throw new ApplicationException();
-				Task.Run(() =>
+				Task.Run(async () =>
 				{
 					var expensive = IoC.Get<AppSettings>().ExpensiveMode;
 					Technologies = new BindableCollection<TechnologyViewModel>(
@@ -92,6 +119,14 @@ namespace RecipeCalculator.ViewModels.Main
 							.Select(TechnologyViewModel.Create));
 					TechnologyNames = Technologies.Select(x => x.LocalizedName);
 					IngredientTypes = Technologies.SelectMany(x => x.Ingredients).Distinct();
+					await project.Loading;
+					ResearchedTechnologies.AddRange(
+						project.Model.ResearchedTechnologies
+							.Join(
+								Technologies, 
+								x => x.Name, 
+								y => y.Name, 
+								(x, y) => y));
 					_loading.SetResult(true);
 					//Task.Run(() =>
 					//{
@@ -106,6 +141,7 @@ namespace RecipeCalculator.ViewModels.Main
 		{
 			if(!_researchedTechnologies.Contains(technology) && !technology.Prerequisites.Except(_researchedTechnologies).Any())
 				_researchedTechnologies.Add(technology);
+			IoC.Get<Project>().Save();
 		}
 		public void ForceResearch(TechnologyViewModel technology)
 		{
@@ -113,11 +149,13 @@ namespace RecipeCalculator.ViewModels.Main
 				if (!tech.IsResearched)
 					ForceResearch(tech);
 			Research(technology);
+			IoC.Get<Project>().Save();
 		}
 		public void Forget(TechnologyViewModel technology)
 		{
 			if (_researchedTechnologies.Contains(technology) && !_researchedTechnologies.Any(x => x.Prerequisites.Contains(technology)))
 				_researchedTechnologies.Remove(technology);
+			IoC.Get<Project>().Save();
 		}
 		public void ForceForget(TechnologyViewModel technology)
 		{
@@ -125,10 +163,13 @@ namespace RecipeCalculator.ViewModels.Main
 				if (tech.Prerequisites.Contains(technology))
 					ForceForget(tech);
 			Forget(technology);
+			IoC.Get<Project>().Save();
 		}
+		[UsedImplicitly]
 		public void ForgetEverything()
 		{
 			ResearchedTechnologies.Clear();
+			IoC.Get<Project>().Save();
 		}
 		[UsedImplicitly]
 		public void ResearchAll(IngredientViewModel ingredient)
@@ -140,6 +181,7 @@ namespace RecipeCalculator.ViewModels.Main
 				.Where(x => x.Ingredients.Contains(ingredient));
 			foreach(var tech in query)
 				ForceResearch(tech);
+			IoC.Get<Project>().Save();
 		}
 	}
 }

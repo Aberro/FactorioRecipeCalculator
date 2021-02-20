@@ -14,7 +14,7 @@ using System.Windows.Shapes;
 namespace RecipeCalculator.Views.Data
 {
 	/// <summary>
-	/// Interaction logic for FactoryView.xaml
+	/// Interaction logic for FactoryViewModel.xaml
 	/// </summary>
 	public partial class FactoryView : UserControl
 	{

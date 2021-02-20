@@ -11,7 +11,6 @@ namespace RecipeCalculator.Views.Main
 	/// <summary>
 	/// Interaction logic for TechnologiesView.xaml
 	/// </summary>
-	[UsedImplicitly]
 	public partial class TechnologiesView
 	{
 		public TechnologiesView()
