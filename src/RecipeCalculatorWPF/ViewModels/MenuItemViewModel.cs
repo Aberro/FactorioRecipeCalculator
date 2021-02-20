@@ -1,5 +1,6 @@
 ﻿using System;
 using Caliburn.Micro;
+using JetBrains.Annotations;
 using ModernWpf.Controls;
 using RecipeCalculator.ViewModels.Main;
 
@@ -10,6 +11,7 @@ namespace RecipeCalculator.ViewModels
 		public BaseMainViewModel ViewModel { get; }
 		public string Text { get; }
 
+		[UsedImplicitly]
 		public MenuItemViewModel()
 		{
 			if(!Execute.InDesignMode) throw new InvalidOperationException("This constructor is only for design mode!");

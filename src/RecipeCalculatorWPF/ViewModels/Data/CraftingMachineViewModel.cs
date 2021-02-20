@@ -37,7 +37,7 @@ namespace RecipeCalculator.ViewModels.Data
 		{
 			CraftingMachine = craftingMachine;
 		}
-		public static CraftingMachineViewModel? Create(string craftingMachine)
+		public new static CraftingMachineViewModel? Create(string craftingMachine)
 		{
 			if (CraftingMachinesMap.TryGetValue(craftingMachine, out var result))
 				return result;

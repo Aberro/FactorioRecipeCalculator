@@ -10,7 +10,7 @@ namespace RecipeCalculator.Views.Forms
 	/// <summary>
 	/// Interaction logic for ChooseProduct.xaml
 	/// </summary>
-	public partial class ChooseProductView : Window
+	public partial class ChooseProductView
 	{
 		public ChooseProductView()
 		{
@@ -40,10 +40,9 @@ namespace RecipeCalculator.Views.Forms
 		private void ItemsCollectionViewSource_Filter(object? sender, System.Windows.Data.FilterEventArgs e)
 		{
 			e.Accepted = false;
-			if (e.Item is ItemViewModel item)
+			if (e.Item is ItemViewModel)
 			{
 				e.Accepted = true;
-				return;
 			}
 		}
 

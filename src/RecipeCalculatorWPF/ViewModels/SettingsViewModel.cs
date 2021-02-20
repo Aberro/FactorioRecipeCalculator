@@ -18,7 +18,7 @@ namespace RecipeCalculator.ViewModels
 		private bool _factorioPathValid;
 		private bool _modsPathValid;
 		private bool _closing;
-		private AppSettings _settings;
+		private readonly AppSettings _settings;
 
 		public string FactorioPath
 		{
@@ -134,7 +134,7 @@ namespace RecipeCalculator.ViewModels
 		}
 
 		[UsedImplicitly]
-		public async void OpenPrivacySettings()
+		public static async void OpenPrivacySettings()
 		{
 			await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-broadfilesystemaccess"));
 		}
@@ -149,11 +149,6 @@ namespace RecipeCalculator.ViewModels
 				ShowNewFolderButton = false,
 				RootFolder = string.IsNullOrWhiteSpace(currentSetting) ? 0 : Environment.SpecialFolder.MyComputer
 			};
-			//if (_settings[settingsIdentifier] != null)
-			//	picker.SelectedPath = (string)_settings[settingsIdentifier];
-			//else
-			//	picker.RootFolder = Environment.SpecialFolder.MyComputer;
-			//picker.ShowNewFolderButton = false;
 			try
 			{
 				NativeWindow win32Parent = new NativeWindow();
@@ -172,7 +167,7 @@ namespace RecipeCalculator.ViewModels
 			while (!_closing)
 			{
 				await Task.Delay(TimeSpan.FromSeconds(0.05));
-				if (!this.IsActive)
+				if (!IsActive)
 				{
 					if (DateTime.Now - lastUpdate < TimeSpan.FromSeconds(60))
 						continue;

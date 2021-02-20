@@ -10,6 +10,7 @@ using RecipeCalculator.Models;
 using RecipeCalculator.ViewModels.Data;
 using RecipeCalculator.ViewModels.Forms;
 using IoC = RecipeCalculator.Utils.IoC;
+using MessageBox = ModernWpf.MessageBox;
 
 namespace RecipeCalculator.ViewModels.Main
 {
@@ -39,6 +40,7 @@ namespace RecipeCalculator.ViewModels.Main
 			{
 				_selectedFactory = value;
 				NotifyOfPropertyChange();
+				NotifyOfPropertyChange(nameof(CanDeleteFactory));
 			}
 		}
 
@@ -91,10 +93,28 @@ namespace RecipeCalculator.ViewModels.Main
 			IoC.Get<Project>().Save();
 		}
 		[UsedImplicitly]
-		public void DeleteFactory()
+		public bool CanDeleteFactory => SelectedFactory != null;
+		[UsedImplicitly]
+		public async void DeleteFactory()
 		{
-			// TODO: show "yes/no" dialog
-			IoC.Get<Project>().Save();
+			SubFactoryViewModel? FindParent(SubFactoryViewModel parent, SubFactoryViewModel child)
+			{
+				return parent.SubFactories
+					.Select(x => x == child ? x : FindParent(x, child))
+					.FirstOrDefault(x => x != null);
+			}
+			var subFactory = SelectedFactory;
+			if (subFactory == null)
+				return;
+			if (await MessageBox.ShowAsync($"Are you sure you want to delete {subFactory.Name}?", "Are you sure?",
+				MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+			{
+				Factories
+					.Select(x => FindParent(x, subFactory))
+					.First(x => x != null)?
+					.SubFactories.Remove(subFactory);
+				IoC.Get<Project>().Save();
+			}
 		}
 		[UsedImplicitly]
 		public void SelectedItemChanged(RoutedPropertyChangedEventArgs<object> eventArgs)
@@ -151,20 +171,20 @@ namespace RecipeCalculator.ViewModels.Main
 			}
 			if (!(result is RecipeSubFactoryViewModel))
 			{
-				foreach (var product in model.Products)
+				foreach (var (itemName, amount) in model.Products)
 				{
-					var itemVM = ItemViewModel.Create(product.ItemName);
+					var itemVM = ItemViewModel.Create(itemName);
 					if (itemVM == null)
 						continue;
-					var productVM = ProductViewModel.Create(itemVM, product.Amount);
+					var productVM = ProductViewModel.Create(itemVM, amount);
 					result.ResultItems.Add(productVM);
 				}
-				foreach (var ingredient in model.Ingredients)
+				foreach (var (itemName, amount) in model.Ingredients)
 				{
-					var itemVM = ItemViewModel.Create(ingredient.ItemName);
+					var itemVM = ItemViewModel.Create(itemName);
 					if (itemVM == null)
 						continue;
-					var ingredientVM = IngredientViewModel.Create(itemVM, ingredient.Amount);
+					var ingredientVM = IngredientViewModel.Create(itemVM, amount);
 					result.IngredientItems.Add(ingredientVM);
 				}
 			}

@@ -44,12 +44,12 @@ namespace RecipeCalculator.ViewModels
 
 		}
 
-		private async void RegisterFactorioEmulator()
+		private static async void RegisterFactorioEmulator()
 		{
 			var container = IoC.Get<SimpleContainer>();
 			var settings = IoC.Get<AppSettings>();
 			var emulator = await FactorioEmulator.Create(settings.FactorioPath, settings.ModsPath,
-				settings.FactorioModLoaderCache);
+				IoC.Get<AppSettings>().FactorioModLoaderCache);
 			container.RegisterInstance(typeof(FactorioEmulator), null, emulator);
 		}
 
@@ -62,7 +62,7 @@ namespace RecipeCalculator.ViewModels
 			{
 				var container = IoC.Get<SimpleContainer>();
 				var settings = IoC.Get<AppSettings>();
-				container.RegisterInstance(typeof(FactorioEmulator), null, FactorioEmulator.Create(settings.FactorioPath, settings.ModsPath, settings.FactorioModLoaderCache));
+				container.RegisterInstance(typeof(FactorioEmulator), null, FactorioEmulator.Create(settings.FactorioPath, settings.ModsPath, IoC.Get<AppSettings>().FactorioModLoaderCache));
 			}
 		}
 

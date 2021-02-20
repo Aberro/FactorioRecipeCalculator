@@ -34,7 +34,7 @@ namespace RecipeCalculator.ViewModels.Main
 		private void ResearchedTechnologies_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
 		{
 			var project = IoC.Get<Project>();
-			if (project.Loading.IsCompleted && this.Loading.IsCompleted)
+			if (project.Loading.IsCompleted && Loading.IsCompleted)
 			{
 				var list = project.Model.ResearchedTechnologies;
 				if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Reset)

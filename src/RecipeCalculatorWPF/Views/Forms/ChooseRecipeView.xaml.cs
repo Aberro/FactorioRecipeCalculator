@@ -12,7 +12,7 @@ namespace RecipeCalculator.Views.Forms
 	/// <summary>
 	/// Interaction logic for ChooseRecipeView.xaml
 	/// </summary>
-	public partial class ChooseRecipeView : Window
+	public partial class ChooseRecipeView
 	{
 		public static readonly DependencyProperty FilterProperty = DependencyProperty.Register(
 			"Filter", 
@@ -22,8 +22,8 @@ namespace RecipeCalculator.Views.Forms
 
 		public Func<RecipeViewModel, bool> Filter
 		{
-			get { return (Func<RecipeViewModel, bool>) GetValue(FilterProperty); }
-			set { SetValue(FilterProperty, value); }
+			get => (Func<RecipeViewModel, bool>) GetValue(FilterProperty);
+			set => SetValue(FilterProperty, value);
 		}
 
 		public ChooseRecipeView()

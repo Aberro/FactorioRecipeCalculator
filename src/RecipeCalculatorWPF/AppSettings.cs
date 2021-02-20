@@ -17,7 +17,10 @@ namespace RecipeCalculator
 		public static readonly string DefaultCachePath =
 			Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
 				nameof(RecipeCalculator));
+
+		[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Would be modified later.")]
 		public string FactorioModLoaderCache => Path.Combine(DefaultCachePath, "cache.json");
+		[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Would be modified later.")]
 		public string CurrentProjectPath => Path.Combine(DefaultCachePath, "project.json");
 
 		public object? this[string key]
@@ -84,8 +87,8 @@ namespace RecipeCalculator
 		public IEnumerable<(string Name, Version Version)> GetCachedModList()
 		{
 			var setting = (this["CachedModList"] ?? new ExpandoObject());
-			if (!(setting is IDictionary<string, object> dic))
-				return new (string, Version)[0];
+			if (setting is not IDictionary<string, object> dic)
+				return Array.Empty<(string, Version)>();
 			var list = new List<(string, Version)>();
 			foreach (var mod in dic)
 			{

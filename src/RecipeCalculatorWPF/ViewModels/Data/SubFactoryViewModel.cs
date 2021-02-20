@@ -18,7 +18,7 @@ namespace RecipeCalculator.ViewModels.Data
 		private string _name;
 		private FactorioIcon _icon;
 		private double _amount;
-		Solver _solver;
+		readonly Solver _solver;
 		public Project.SubFactoryModel Model { get; }
 		public IObservableCollection<ProductViewModel> ResultItems { get; } = new BindableCollection<ProductViewModel>();
 		public IObservableCollection<IngredientViewModel> IngredientItems { get; } = new BindableCollection<IngredientViewModel>();
@@ -175,19 +175,11 @@ namespace RecipeCalculator.ViewModels.Data
 		[UsedImplicitly]
 		public async void Delete(SubFactoryViewModel subFactory)
 		{
-			try
+			if (await MessageBox.ShowAsync($"Are you sure you want to delete {subFactory.Name}?", "Are you sure?",
+				MessageBoxButton.YesNo) == MessageBoxResult.Yes)
 			{
-				if (MessageBox.Show($"Are you sure you want to delete {subFactory.Name}?", "Are you sure?",
-					MessageBoxButton.YesNo) == MessageBoxResult.Yes)
-				{
-					SubFactories.Remove(subFactory);
-					IoC.Get<Project>().Save();
-				}
-
-			}
-			catch
-			{
-
+				SubFactories.Remove(subFactory);
+				IoC.Get<Project>().Save();
 			}
 		}
 		public void Solve()
