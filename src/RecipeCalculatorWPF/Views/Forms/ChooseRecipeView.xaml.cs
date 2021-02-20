@@ -33,7 +33,7 @@ namespace RecipeCalculator.Views.Forms
 			settings.PropertyChanged += SettingsOnMapChanged;
 			SetValue(ThemeManager.RequestedThemeProperty, (ElementTheme)(uint)settings.Theme);
 		}
-		private void SettingsOnMapChanged(object sender, PropertyChangedEventArgs e)
+		private void SettingsOnMapChanged(object? sender, PropertyChangedEventArgs e)
 		{
 			if (e.PropertyName == nameof(AppSettings.Theme))
 			{
@@ -41,7 +41,7 @@ namespace RecipeCalculator.Views.Forms
 			}
 		}
 
-		private void GroupsCollectionViewSource_Filter(object sender, System.Windows.Data.FilterEventArgs e)
+		private void GroupsCollectionViewSource_Filter(object? sender, System.Windows.Data.FilterEventArgs e)
 		{
 			e.Accepted = false;
 			if (e.Item is GroupViewModel group)
@@ -55,7 +55,7 @@ namespace RecipeCalculator.Views.Forms
 			}
 		}
 
-		private void SubgroupsCollectionViewSource_Filter(object sender, System.Windows.Data.FilterEventArgs e)
+		private void SubgroupsCollectionViewSource_Filter(object? sender, System.Windows.Data.FilterEventArgs e)
 		{
 			e.Accepted = false;
 			if (e.Item is SubgroupViewModel subgroup)
@@ -69,7 +69,7 @@ namespace RecipeCalculator.Views.Forms
 			}
 		}
 
-		private void RecipesCollectionViewSource_Filter(object sender, System.Windows.Data.FilterEventArgs e)
+		private void RecipesCollectionViewSource_Filter(object? sender, System.Windows.Data.FilterEventArgs e)
 		{
 			e.Accepted = false;
 			if (e.Item is RecipeViewModel recipe)

@@ -3,10 +3,12 @@ using System.Collections.Specialized;
 using Caliburn.Micro;
 using JetBrains.Annotations;
 using System.Linq;
+using System.Windows;
 using Google.OrTools.LinearSolver;
 using RecipeCalculator.Models;
 using RecipeCalculator.Utils;
 using RecipeCalculator.ViewModels.Forms;
+using MessageBox = ModernWpf.MessageBox;
 using IoC = RecipeCalculator.Utils.IoC;
 
 namespace RecipeCalculator.ViewModels.Data
@@ -66,7 +68,7 @@ namespace RecipeCalculator.ViewModels.Data
 				throw new ApplicationException("Can't create solver!");
 		}
 
-		private void IngredientItems_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+		private void IngredientItems_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
 		{
 			if ((e.Action == NotifyCollectionChangedAction.Add
 			     || e.Action == NotifyCollectionChangedAction.Replace)
@@ -90,7 +92,7 @@ namespace RecipeCalculator.ViewModels.Data
 				throw new ApplicationException("Unknown change");
 		}
 
-		private void ResultItems_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+		private void ResultItems_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
 		{
 			if ((e.Action == NotifyCollectionChangedAction.Add
 			     || e.Action == NotifyCollectionChangedAction.Replace)
@@ -114,7 +116,7 @@ namespace RecipeCalculator.ViewModels.Data
 				throw new ApplicationException("Unknown change");
 		}
 
-		private void SubFactories_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+		private void SubFactories_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
 		{
 			if ((e.Action == NotifyCollectionChangedAction.Add
 			     || e.Action == NotifyCollectionChangedAction.Replace)
@@ -127,7 +129,7 @@ namespace RecipeCalculator.ViewModels.Data
 			    && e.OldItems != null)
 			{
 				Model.SubFactories.RemoveAll(x =>
-					e.OldItems.Cast<FactoryViewModel>().Any(y => y.Model == x));
+					e.OldItems.Cast<SubFactoryViewModel>().Any(y => y.Model == x));
 			}
 			else if (e.Action == NotifyCollectionChangedAction.Reset)
 			{
@@ -169,6 +171,24 @@ namespace RecipeCalculator.ViewModels.Data
 			}
 			Solve();
 			IoC.Get<Project>().Save();
+		}
+		[UsedImplicitly]
+		public async void Delete(SubFactoryViewModel subFactory)
+		{
+			try
+			{
+				if (MessageBox.Show($"Are you sure you want to delete {subFactory.Name}?", "Are you sure?",
+					MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+				{
+					SubFactories.Remove(subFactory);
+					IoC.Get<Project>().Save();
+				}
+
+			}
+			catch
+			{
+
+			}
 		}
 		public void Solve()
 		{
@@ -246,7 +266,7 @@ namespace RecipeCalculator.ViewModels.Data
 				return new SubFactoryIngredient(copyFrom, owner);
 			}
 
-			private void Owner_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+			private void Owner_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 			{
 				if (e.PropertyName == nameof(RecipeSubFactoryViewModel.Amount))
 					NotifyOfPropertyChange(nameof(Amount));
@@ -267,7 +287,7 @@ namespace RecipeCalculator.ViewModels.Data
 				return new SubFactoryProduct(copyFrom, owner);
 			}
 
-			private void Owner_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+			private void Owner_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 			{
 				if (e.PropertyName == nameof(RecipeSubFactoryViewModel.Amount))
 					NotifyOfPropertyChange(nameof(Amount));

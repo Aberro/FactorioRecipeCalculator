@@ -54,8 +54,8 @@ namespace RecipeCalculator.ViewModels.Data
 			var emulator = IoC.Get<FactorioEmulator>();
 			var expensive = settings.ExpensiveMode;
 			var mainProduct = expensive
-				? recipe.Expensive.MainProduct ?? recipe.Expensive.Results.FirstOrDefault()
-				: recipe.Normal.MainProduct ?? recipe.Normal.Results.FirstOrDefault();
+				? recipe.Expensive.MainProduct ?? recipe.Expensive.Results?.FirstOrDefault()
+				: recipe.Normal.MainProduct ?? recipe.Normal.Results?.FirstOrDefault();
 			var icon = recipe.Icon ?? (mainProduct switch
 			{
 				IFluidProduct fluid => fluid.Fluid.Icon,
@@ -66,14 +66,15 @@ namespace RecipeCalculator.ViewModels.Data
 				? FactorioIcon.Create(icon)
 				: FactorioIcon.Empty;
 			var product = expensive
-				? recipe.Expensive.MainProduct ?? recipe.Expensive.Results.FirstOrDefault()
-				: recipe.Normal.MainProduct ?? recipe.Normal.Results.FirstOrDefault();
+				? recipe.Expensive.MainProduct ?? recipe.Expensive.Results?.FirstOrDefault()
+				: recipe.Normal.MainProduct ?? recipe.Normal.Results?.FirstOrDefault();
 			var productVM = product != null ? ProductViewModel.Create(product) : null;
 			Category = RecipeCategoryViewModel.Create(recipe.Category);
 			Subgroup = recipe.Subgroup != null ? SubgroupViewModel.Create(recipe.Subgroup) : productVM?.Subgroup ?? throw new ApplicationException();
 
 			Ingredients = (expensive ? recipe.Expensive.Ingredients : recipe.Normal.Ingredients).Select(IngredientViewModel.Create).ToArray();
-			Results = (expensive ? recipe.Expensive.Results : recipe.Normal.Results).Select(ProductViewModel.Create).ToArray();
+			Results = (expensive ? recipe.Expensive.Results : recipe.Normal.Results)?.Select(ProductViewModel.Create)
+				.ToArray() ?? Array.Empty<ProductViewModel>();
 			Order = recipe.Order ?? "";
 			Subgroup.AddRecipe(this);
 			LocalizedName = recipe.LocalisedName != null ? emulator.LocalizeString(settings.Locale, recipe.LocalisedName) : "";

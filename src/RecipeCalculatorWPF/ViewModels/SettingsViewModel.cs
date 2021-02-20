@@ -104,7 +104,7 @@ namespace RecipeCalculator.ViewModels
 			BackgroundUpdate();
 		}
 
-		private void SettingsOnPropertyChanged(object sender, PropertyChangedEventArgs e)
+		private void SettingsOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
 		{
 			switch (e.PropertyName)
 			{

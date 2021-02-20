@@ -107,55 +107,56 @@ namespace Test
 					}
 				}
 
-				foreach (var product in recipe.Normal.Results)
-				{
-					if (product is IItemProduct itemProduct)
+				if(recipe.Normal.Results != null)
+					foreach (var product in recipe.Normal.Results)
 					{
-						temp = itemProduct.Amount;
-						temp = itemProduct.CatalystAmount;
-						temp = itemProduct.Item;
-						temp = itemProduct.AmountMax;
-						temp = itemProduct.AmountMin;
-						temp = itemProduct.Probability;
+						if (product is IItemProduct itemProduct)
+						{
+							temp = itemProduct.Amount;
+							temp = itemProduct.CatalystAmount;
+							temp = itemProduct.Item;
+							temp = itemProduct.AmountMax;
+							temp = itemProduct.AmountMin;
+							temp = itemProduct.Probability;
 
+						}
+						else if (product is IFluidProduct fluidProduct)
+						{
+							temp = fluidProduct.Fluid;
+							temp = fluidProduct.Amount;
+							temp = fluidProduct.Temperature;
+							temp = fluidProduct.CatalystAmount;
+							temp = fluidProduct.FluidboxIndex;
+							temp = fluidProduct.AmountMax;
+							temp = fluidProduct.AmountMin;
+							temp = fluidProduct.Probability;
+						}
 					}
-					else if (product is IFluidProduct fluidProduct)
+				if(recipe.Expensive.Results != null)
+					foreach (var product in recipe.Expensive.Results)
 					{
-						temp = fluidProduct.Fluid;
-						temp = fluidProduct.Amount;
-						temp = fluidProduct.Temperature;
-						temp = fluidProduct.CatalystAmount;
-						temp = fluidProduct.FluidboxIndex;
-						temp = fluidProduct.AmountMax;
-						temp = fluidProduct.AmountMin;
-						temp = fluidProduct.Probability;
-					}
-				}
+						if (product is IItemProduct itemProduct)
+						{
+							temp = itemProduct.Amount;
+							temp = itemProduct.CatalystAmount;
+							temp = itemProduct.Item;
+							temp = itemProduct.AmountMax;
+							temp = itemProduct.AmountMin;
+							temp = itemProduct.Probability;
 
-				foreach (var product in recipe.Expensive.Results)
-				{
-					if (product is IItemProduct itemProduct)
-					{
-						temp = itemProduct.Amount;
-						temp = itemProduct.CatalystAmount;
-						temp = itemProduct.Item;
-						temp = itemProduct.AmountMax;
-						temp = itemProduct.AmountMin;
-						temp = itemProduct.Probability;
-
+						}
+						else if (product is IFluidProduct fluidProduct)
+						{
+							temp = fluidProduct.Fluid;
+							temp = fluidProduct.Amount;
+							temp = fluidProduct.Temperature;
+							temp = fluidProduct.CatalystAmount;
+							temp = fluidProduct.FluidboxIndex;
+							temp = fluidProduct.AmountMax;
+							temp = fluidProduct.AmountMin;
+							temp = fluidProduct.Probability;
+						}
 					}
-					else if (product is IFluidProduct fluidProduct)
-					{
-						temp = fluidProduct.Fluid;
-						temp = fluidProduct.Amount;
-						temp = fluidProduct.Temperature;
-						temp = fluidProduct.CatalystAmount;
-						temp = fluidProduct.FluidboxIndex;
-						temp = fluidProduct.AmountMax;
-						temp = fluidProduct.AmountMin;
-						temp = fluidProduct.Probability;
-					}
-				}
 			}
 		}
 	}

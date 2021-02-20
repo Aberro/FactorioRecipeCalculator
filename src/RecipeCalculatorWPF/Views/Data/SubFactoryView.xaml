@@ -7,6 +7,7 @@
 			 xmlns:data="clr-namespace:RecipeCalculator.ViewModels.Data"
 			 xmlns:ui="http://schemas.modernwpf.com/2019"
 			 xmlns:cal="http://caliburnmicro.com"
+			 xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
 			 mc:Ignorable="d" 
 			 d:DesignHeight="450" d:DesignWidth="800"
 			 d:DataContext="{d:DesignInstance Type=data:SubFactoryViewModel}">
@@ -18,7 +19,7 @@
 			        cal:Action.TargetWithoutContext="{Binding RelativeSource={RelativeSource AncestorType=local:SubFactoryView, Mode=FindAncestor}}">
 				<StackPanel Orientation="Vertical">
 					<local:FactorioIcon DataContext="{Binding Item.Icon}" Width="40" Height="40" VerticalAlignment="Top"/>
-					<TextBlock Margin="0,0,0,-8" Text="{Binding Amount}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+					<TextBlock Margin="0,0,0,-8" Text="{Binding Amount, StringFormat=F}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
 				</StackPanel>
 			</Button>
 		</DataTemplate>
@@ -29,7 +30,7 @@
 			        cal:Action.TargetWithoutContext="{Binding RelativeSource={RelativeSource AncestorType=local:SubFactoryView, Mode=FindAncestor}}">
 				<StackPanel Orientation="Vertical">
 					<local:FactorioIcon DataContext="{Binding Item.Icon}" Width="40" Height="40" VerticalAlignment="Top"/>
-					<TextBlock Margin="0,0,0,-8" Text="{Binding Amount}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+					<TextBlock Margin="0,0,0,-8" Text="{Binding Amount, StringFormat=F}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
 				</StackPanel>
 			</Button>
 		</DataTemplate>
@@ -56,8 +57,13 @@
 			</GroupBox>
 		</StackPanel>
 		<ListView Grid.Row="1" ItemsSource="{Binding SubFactories}" Style="{StaticResource {x:Static GridView.GridViewStyleKey}}" BorderBrush="White" BorderThickness="1">
-			<ListView.Resources>
-			</ListView.Resources>
+			<b:Interaction.Triggers>
+				<b:EventTrigger EventName="KeyDown">
+					<cal:ActionMessage MethodName="Delete">
+						<cal:Parameter Value="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type ListView}}, Path=SelectedItem}"/>
+					</cal:ActionMessage>
+				</b:EventTrigger>
+			</b:Interaction.Triggers>
 			<ListView.View>
 				<GridView>
 					<GridViewColumn Header="Icon">
@@ -73,7 +79,7 @@
 								<StackPanel Orientation="Vertical" Margin="1,5" HorizontalAlignment="Left">
 									<!-- This is fine to fail binding here, we should show this only for RecipeSubFactoryViewModel -->
 									<local:FactorioIcon Margin="0,12,0,0" DataContext="{Binding CraftingMachine.Icon}" Width="40" Height="40"/>
-									<TextBlock Margin="0,0,0,-8" Text="{Binding Amount}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+									<TextBlock Margin="0,0,0,-8" Text="{Binding Amount, StringFormat=F}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
 								</StackPanel>
 							</DataTemplate>
 						</GridViewColumn.CellTemplate>

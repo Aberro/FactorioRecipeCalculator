@@ -5,6 +5,8 @@ using System.Linq;
 using Caliburn.Micro;
 using FactorioModLoader;
 using FactorioModLoader.Prototypes;
+using RecipeCalculator.Utils;
+using IoC = RecipeCalculator.Utils.IoC;
 
 namespace RecipeCalculator.ViewModels.Data
 {

@@ -50,7 +50,7 @@ namespace RecipeCalculator.ViewModels.Main
 			Factories.CollectionChanged += Factories_CollectionChanged;
 		}
 
-		private void Factories_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+		private void Factories_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
 		{
 			var project = IoC.Get<Project>();
 			if ((e.Action == NotifyCollectionChangedAction.Add 
@@ -170,7 +170,7 @@ namespace RecipeCalculator.ViewModels.Main
 			}
 			// ReSharper nullability bug_
 			// ReSharper disable once RedundantEnumerableCastCall
-			result.SubFactories.AddRange(model.SubFactories.Select(CreateSubFactoryFromModel).Where(x => x != null).Cast<SubFactoryViewModel>());
+			result.SubFactories.AddRange(model.SubFactories!.Select(CreateSubFactoryFromModel).Where(x => x != null).Cast<SubFactoryViewModel>());
 			result.Amount = model.Amount;
 			result.Solve();
 			return result;

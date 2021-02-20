@@ -277,7 +277,7 @@ namespace RecipeCalculator.ViewModels.Data
 			                                                     new ModifierViewModel[0]);
 		}
 
-		private void ResearchedTechnologies_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+		private void ResearchedTechnologies_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
 		{
 			if (e.Action == NotifyCollectionChangedAction.Reset)
 			{
@@ -341,7 +341,7 @@ namespace RecipeCalculator.ViewModels.Data
 			_owner.ForceForget(this);
 			IoC.Get<Project>().Save();
 		}
-		private void TechnologiesViewModelOnPropertyChanged(object sender, PropertyChangedEventArgs e)
+		private void TechnologiesViewModelOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
 		{
 			if (e.PropertyName == nameof(TechnologiesViewModel.Technologies))
 			{
@@ -361,7 +361,7 @@ namespace RecipeCalculator.ViewModels.Data
 				tech.PropertyChanged += PrerequisitesOnPropertyChanged;
 		}
 
-		private void PrerequisitesOnPropertyChanged(object sender, PropertyChangedEventArgs e)
+		private void PrerequisitesOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
 		{
 			if(e.PropertyName == nameof(IsResearched))
 				NotifyOfPropertyChange(nameof(IsResearched));

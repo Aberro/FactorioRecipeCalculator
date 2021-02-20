@@ -53,7 +53,7 @@ namespace RecipeCalculator.ViewModels
 			container.RegisterInstance(typeof(FactorioEmulator), null, emulator);
 		}
 
-		private void SettingsOnPropertyChanged(object sender, PropertyChangedEventArgs e)
+		private void SettingsOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
 		{
 			if (e.PropertyName != nameof(AppSettings.FactorioPath) && e.PropertyName != nameof(AppSettings.ModsPath))
 				return;

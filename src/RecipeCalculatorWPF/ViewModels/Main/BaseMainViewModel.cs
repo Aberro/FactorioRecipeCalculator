@@ -28,7 +28,7 @@ namespace RecipeCalculator.ViewModels.Main
 		{
 			base.PropertyChanged += RedefinePropertyChanged;
 		}
-		private void RedefinePropertyChanged(object sender, PropertyChangedEventArgs e)
+		private void RedefinePropertyChanged(object? sender, PropertyChangedEventArgs e)
 		{
 			_propertyChanged?.Invoke(this, e);
 		}

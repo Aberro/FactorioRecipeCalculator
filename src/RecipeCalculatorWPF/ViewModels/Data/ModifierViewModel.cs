@@ -36,13 +36,14 @@ namespace RecipeCalculator.ViewModels.Data
 				case UnlockRecipeModifier unlockRecipe:
 					var product = (settings.ExpensiveMode
 						? unlockRecipe.Recipe.Expensive.Results
-						: unlockRecipe.Recipe.Normal.Results).First();
-					Icon = FactorioIcon.Create(product switch
-					{
-						IItemProduct item => item.Item.Icon,
-						IFluidProduct fluid => fluid.Fluid.Icon,
-						_ => throw new ApplicationException()
-					});
+						: unlockRecipe.Recipe.Normal.Results)?.First();
+					if(product != null)
+						Icon = FactorioIcon.Create(product switch
+						{
+							IItemProduct item => item.Item.Icon,
+							IFluidProduct fluid => fluid.Fluid.Icon,
+							_ => throw new ApplicationException()
+						});
 					break;
 				case NothingModifier nothing:
 					break;

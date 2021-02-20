@@ -16,7 +16,7 @@ namespace RecipeCalculator.Views
 			settings.PropertyChanged += SettingsOnMapChanged;
 			SetValue(ThemeManager.RequestedThemeProperty, (ElementTheme)(uint)settings.Theme);
 		}
-		private void SettingsOnMapChanged(object sender, PropertyChangedEventArgs e)
+		private void SettingsOnMapChanged(object? sender, PropertyChangedEventArgs e)
 		{
 			if (e.PropertyName == nameof(AppSettings.Theme))
 			{

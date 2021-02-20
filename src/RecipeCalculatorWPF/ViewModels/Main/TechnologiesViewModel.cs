@@ -31,7 +31,7 @@ namespace RecipeCalculator.ViewModels.Main
 			_researchedTechnologies.CollectionChanged += ResearchedTechnologies_CollectionChanged;
 		}
 
-		private void ResearchedTechnologies_CollectionChanged(object sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+		private void ResearchedTechnologies_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
 		{
 			var project = IoC.Get<Project>();
 			if (project.Loading.IsCompleted && this.Loading.IsCompleted)
@@ -42,13 +42,15 @@ namespace RecipeCalculator.ViewModels.Main
 					list.Clear();
 					list.AddRange(ResearchedTechnologies.Select(x => new Project.TechnologyModel(x.Name)));
 				}
-				else if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add ||
-				    e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Replace)
+				else if ((e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add 
+				          || e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Replace)
+						&& e.NewItems != null)
 				{
 					list.AddRange(e.NewItems.Cast<TechnologyViewModel>().Select(x => new Project.TechnologyModel(x.Name)));
 				}
-				else if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Remove ||
-				         e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Replace)
+				else if ((e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Remove 
+				          || e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Replace)
+						&& e.OldItems != null)
 				{
 					list.RemoveAll(x => e.OldItems.Cast<TechnologyViewModel>().Any(y => y.Name.Equals(x.Name)));
 				}
@@ -178,9 +180,10 @@ namespace RecipeCalculator.ViewModels.Main
 				.GroupBy(x => x.Ingredients.Count)
 				.OrderBy(group=>group.Key)
 				.FirstOrDefault(g => g.Any(x => x.Ingredients.Contains(ingredient)))
-				.Where(x => x.Ingredients.Contains(ingredient));
-			foreach(var tech in query)
-				ForceResearch(tech);
+				?.Where(x => x.Ingredients.Contains(ingredient));
+			if(query != null)
+				foreach(var tech in query)
+					ForceResearch(tech);
 			IoC.Get<Project>().Save();
 		}
 	}

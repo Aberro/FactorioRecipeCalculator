@@ -1,0 +1,3 @@
+[submodule "lib/ModernWpf.MessageBox"]
+	path = lib/ModernWpf.MessageBox
+	url = https://github.com/OpenByteDev/ModernWpf.MessageBox.git

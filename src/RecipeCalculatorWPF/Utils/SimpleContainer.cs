@@ -273,7 +273,7 @@ namespace RecipeCalculator.Utils
 			return entry;
 		}
 
-		private ContainerEntry GetEntry(Type service, string? key)
+		private ContainerEntry? GetEntry(Type service, string? key)
 		{
 			if (service == null)
 			{
@@ -345,7 +345,7 @@ namespace RecipeCalculator.Utils
 			return args.ToArray();
 		}
 
-		private ConstructorInfo SelectEligibleConstructor(Type type)
+		private ConstructorInfo? SelectEligibleConstructor(Type type)
 		{
 			return type.GetTypeInfo().DeclaredConstructors
 				.Where(c => c.IsPublic)
