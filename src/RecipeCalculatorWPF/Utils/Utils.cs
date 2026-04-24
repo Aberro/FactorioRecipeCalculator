@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using JetBrains.Annotations;
+using RecipeCalculator.ViewModels.Data;
 
-namespace RecipeCalculator
+namespace RecipeCalculator.Utils
 {
 	[PublicAPI]
 	public class WeakEvents<THandler, TEventArgs>
@@ -94,5 +95,73 @@ namespace RecipeCalculator
 		}
 		[PublicAPI]
 		public void ClearAll() { _handlers.Clear(); }
+	}
+
+	public static class Utils
+	{
+
+		public static string HumanizeValue(ItemViewModel item, double amount)
+		{
+			var abs = Math.Abs(amount);
+			string suffix = item == ItemViewModel.Electricity || item == ItemViewModel.Heat
+				? "J"
+				: item.IsFluid
+					? "U"
+					: "";
+			if (abs < float.Epsilon)
+				return 0 + suffix;
+			if (abs > 0.1)
+			{
+				if (abs < 1000)
+					return amount.ToString("F") + suffix;
+				var pow = Math.Pow(10, 6);
+				if (abs < pow)
+					return (amount / pow * 1000).ToString("F") + "k" + suffix;
+				pow = Math.Pow(10, 9);
+				if (abs < pow)
+					return (amount / pow * 1000).ToString("F") + "M" + suffix;
+				pow = Math.Pow(10, 12);
+				if (abs < pow)
+					return (amount / pow * 1000).ToString("F") + "G" + suffix;
+				pow = Math.Pow(10, 15);
+				if (abs < pow)
+					return (amount / pow * 1000).ToString("F") + "T" + suffix;
+				pow = Math.Pow(10, 18);
+				if (abs < pow)
+					return (amount / pow * 1000).ToString("F") + "P" + suffix;
+				pow = Math.Pow(10, 21);
+				if (abs < pow)
+					return (amount / pow * 1000).ToString("F") + "E" + suffix;
+				pow = Math.Pow(10, 24);
+				if (abs < pow)
+					return (amount / pow * 1000).ToString("F") + "Z" + suffix;
+				return (amount / pow * 1000).ToString("F") + "Y" + suffix;
+			}
+			else
+			{
+				var pow = Math.Pow(10, -3);
+				if (abs > pow)
+					return (amount / pow).ToString("F") + "m" + suffix;
+				pow = Math.Pow(10, -6);
+				if (abs > pow)
+					return (amount / pow).ToString("F") + "µ" + suffix;
+				pow = Math.Pow(10, -9);
+				if (abs > pow)
+					return (amount / pow).ToString("F") + "n" + suffix;
+				pow = Math.Pow(10, -12);
+				if (abs > pow)
+					return (amount / pow).ToString("F") + "p" + suffix;
+				pow = Math.Pow(10, -15);
+				if (abs > pow)
+					return (amount / pow).ToString("F") + "f" + suffix;
+				pow = Math.Pow(10, -18);
+				if (abs > pow)
+					return (amount / pow).ToString("F") + "a" + suffix;
+				pow = Math.Pow(10, -21);
+				if (abs > pow)
+					return (amount / pow).ToString("F") + "z" + suffix;
+				return (amount / pow).ToString("F") + "y" + suffix;
+			}
+		}
 	}
 }

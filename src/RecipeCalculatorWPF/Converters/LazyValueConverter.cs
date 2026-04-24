@@ -19,10 +19,10 @@ namespace RecipeCalculator.Converters
 			{
 				var genericParameter = type.GetGenericArguments()[0];
 				if (Getters.TryGetValue(genericParameter, out var getter))
-					return getter.Invoke(value, new object[0]);
+					return getter.Invoke(value, Array.Empty<object>());
 				getter = typeof(Lazy<>).MakeGenericType(genericParameter).GetProperty("Value")?.GetMethod ?? throw new ApplicationException();
 				Getters.Add(genericParameter, getter);
-				return getter.Invoke(value, new object[0]);
+				return getter.Invoke(value, Array.Empty<object>());
 			}
 
 			return value;

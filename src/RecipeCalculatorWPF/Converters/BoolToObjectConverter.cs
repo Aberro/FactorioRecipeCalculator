@@ -28,8 +28,8 @@ namespace RecipeCalculator.Converters
 		/// </summary>
 		public object TrueValue
 		{
-			get { return GetValue(TrueValueProperty); }
-			set { SetValue(TrueValueProperty, value); }
+			get => GetValue(TrueValueProperty);
+			set => SetValue(TrueValueProperty, value);
 		}
 
 		/// <summary>
@@ -37,8 +37,8 @@ namespace RecipeCalculator.Converters
 		/// </summary>
 		public object FalseValue
 		{
-			get { return GetValue(FalseValueProperty); }
-			set { SetValue(FalseValueProperty, value); }
+			get => GetValue(FalseValueProperty);
+			set => SetValue(FalseValueProperty, value);
 		}
 
 		/// <summary>
@@ -47,11 +47,11 @@ namespace RecipeCalculator.Converters
 		/// <param name="value">The source data being passed to the target.</param>
 		/// <param name="targetType">The type of the target property, as a type reference.</param>
 		/// <param name="parameter">An optional parameter to be used to invert the converter logic.</param>
-		/// <param name="language">The language of the conversion.</param>
+		/// <param name="culture">The language of the conversion.</param>
 		/// <returns>The value to be passed to the target dependency property.</returns>
 		public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
 		{
-			bool boolValue = value is bool && (bool)value;
+			var boolValue = value is bool b && b;
 
 			// Negate if needed
 			if (TryParseBool(parameter))
@@ -69,11 +69,11 @@ namespace RecipeCalculator.Converters
 		/// <param name="value">The target data being passed to the source.</param>
 		/// <param name="targetType">The type of the target property, as a type reference (System.Type for Microsoft .NET, a TypeName helper struct for Visual C++ component extensions (C++/CX)).</param>
 		/// <param name="parameter">An optional parameter to be used to invert the converter logic.</param>
-		/// <param name="language">The language of the conversion.</param>
+		/// <param name="culture">The language of the conversion.</param>
 		/// <returns>The value to be passed to the source object.</returns>
 		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
 		{
-			bool result = Equals(value, Convert(TrueValue, value.GetType()));
+			var result = Equals(value, Convert(TrueValue, value.GetType()));
 
 			if (TryParseBool(parameter))
 			{
@@ -106,7 +106,10 @@ namespace RecipeCalculator.Converters
 						return Enum.Parse(targetType, s);
 					return System.Convert.ChangeType(value, targetType);
 				}
-				catch { }
+				catch
+				{
+					// ignored
+				}
 				return value;
 			}
 		}

@@ -6,12 +6,11 @@ using FactorioModLoader.Prototypes;
 
 namespace RecipeCalculator.ViewModels.Data
 {
-	[DebuggerDisplay("\\{{Name}\\}")]
+	[DebuggerDisplay("\\{{" + nameof(Name) + "}\\}")]
 	public class GroupViewModel : PropertyChangedBase
 	{
 		private static readonly ConcurrentDictionary<string, GroupViewModel> GroupsMapInternal =
-			new ConcurrentDictionary<string, GroupViewModel>();
-		private readonly FactorioIcon _icon;
+			new();
 		public static IReadOnlyDictionary<string, GroupViewModel> GroupsMap => GroupsMapInternal;
 
 		public IItemGroup Group { get; }
@@ -19,7 +18,7 @@ namespace RecipeCalculator.ViewModels.Data
 		public string Name { get; }
 		public IObservableCollection<SubgroupViewModel> Subgroups { get; } =
 			new BindableCollection<SubgroupViewModel>();
-		public FactorioIcon Icon => _icon;
+		public FactorioIcon Icon { get; }
 
 		public static GroupViewModel Create(IItemGroup group)
 		{
@@ -47,7 +46,7 @@ namespace RecipeCalculator.ViewModels.Data
 		private GroupViewModel(IItemGroup group)
 		{
 			Group = group;
-			_icon = FactorioIcon.Create(group.Icon);
+			Icon = FactorioIcon.Create(group.Icon);
 			Name = group.Name;
 		}
 	}

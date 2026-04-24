@@ -1,4 +1,5 @@
-﻿using System.Collections.Concurrent;
+﻿using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -25,10 +26,6 @@ namespace RecipeCalculator.ViewModels.Data
 		private double _height;
 		private Int32Rect _clip;
 
-		public FactorioIcon(IconSpecification icon)
-		{
-			_icon = icon;
-		}
 		public string? Path => _path ?? _icon?.Icons.First().Icon;
 		public IModule? Module => _module;
 		public ImageSource? Image
@@ -93,13 +90,13 @@ namespace RecipeCalculator.ViewModels.Data
 				return result;
 			return null;
 		}
-		public static FactorioIcon Create(string? iconPath, IModule module)
+		public static FactorioIcon Create(string? iconPath, IModule module, double width = double.NaN, double height = double.NaN)
 		{
 			if (iconPath == null)
 				return Empty;
 			if (!IconsMap.TryGetValue(iconPath, out var result))
 			{
-				result = new FactorioIcon(iconPath, module);
+				result = new FactorioIcon(iconPath, module, width, height);
 				while (!IconsMap.TryAdd(iconPath, result))
 					if (IconsMap.TryGetValue(iconPath, out var resultNew))
 					{
@@ -109,10 +106,16 @@ namespace RecipeCalculator.ViewModels.Data
 			}
 			return result;
 		}
-		private FactorioIcon(string? iconPath, IModule module)
+		private FactorioIcon(string? iconPath, IModule module, double width, double height)
 		{
 			_path = iconPath;
 			_module = module;
+			_width = width;
+			_height = height;
+		}
+		public FactorioIcon(IconSpecification icon)
+		{
+			_icon = icon;
 		}
 
 		private async void StartLoadingIcon()
@@ -139,8 +142,14 @@ namespace RecipeCalculator.ViewModels.Data
 			if (_module != null)
 			{
 				// this is thumbnail and we have no size defined
-				Width = image.Width;
-				Height = image.Height;
+				if (double.IsNaN(Width) || Math.Abs(Width) < 0.001)
+				{
+					Width = image.Width;
+				}
+				if (double.IsNaN(Height) || Math.Abs(Height) < 0.001)
+				{
+					Height = image.Height;
+				}
 				ClippingRegion = new Int32Rect(0, 0, (int)Width, (int)Height);
 				Tint = Color.FromScRgb(1, 0, 0, 0);
 			}
@@ -148,14 +157,20 @@ namespace RecipeCalculator.ViewModels.Data
 			if (_icon != null)
 			{
 				var iconData = _icon.Icons[0];
-				var clip = new Int32Rect((int)iconData.Shift.X, (int)iconData.Shift.Y, iconData.IconSize, iconData.IconSize);
-				ClippingRegion = clip;
+				ClippingRegion = new Int32Rect((int)iconData.Shift.X, (int)iconData.Shift.Y, iconData.IconSize, iconData.IconSize);
 				Width = iconData.IconSize * iconData.Scale;
 				Height = iconData.IconSize * iconData.Scale;
 				var tint = iconData.Tint;
 				Tint = Color.FromScRgb(tint.A, tint.R, tint.G, tint.B);
 			}
-			_image = new CroppedBitmap(image, ClippingRegion);
+            try
+            {
+                _image = new CroppedBitmap(image, ClippingRegion);
+            }
+            catch
+            {
+                _image = image;
+            }
 			NotifyOfPropertyChange(nameof(Image));
 		}
 	}

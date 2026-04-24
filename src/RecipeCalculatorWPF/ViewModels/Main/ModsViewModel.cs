@@ -153,11 +153,11 @@ namespace RecipeCalculator.ViewModels.Main
 		}
 		[UsedImplicitly]
 		public void Start()
-		{
-			_emulator.Start();
-			LoadingFromCache = false;
-			IsError = false;
-			IsEnabled = false;
+        {
+            LoadingFromCache = false;
+            IsError = false;
+            IsEnabled = false;
+            _emulator.Start();
 		}
 		[UsedImplicitly]
 		public void LoadFromCache()
@@ -180,7 +180,7 @@ namespace RecipeCalculator.ViewModels.Main
 		private void FactorioEmulatorRegistered()
 		{
 			IsEnabled = true;
-			_emulator = IoC.Get<FactorioEmulator>();
+            _emulator = IoC.Get<FactorioEmulator>();
 			var modules = _emulator.AvailableModules.Select(x => new ModuleViewModel(_emulator, x));
 			_emulator.SettingsStage += EmulatorOnSettingsStage;
 			_emulator.SettingsUpdatesStage += EmulatorOnSettingsUpdatesStage;

@@ -53,16 +53,16 @@ namespace RecipeCalculator.ViewModels
 			container.RegisterInstance(typeof(FactorioEmulator), null, emulator);
 		}
 
-		private void SettingsOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
-		{
-			if (e.PropertyName != nameof(AppSettings.FactorioPath) && e.PropertyName != nameof(AppSettings.ModsPath))
+		private async void SettingsOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if(e.PropertyName != nameof(AppSettings.FactorioPath) && e.PropertyName != nameof(AppSettings.ModsPath))
 				return;
 			var settingsVM = IoC.Get<SettingsViewModel>();
 			if (settingsVM.FactorioPathValid && settingsVM.ModsPathValid)
 			{
 				var container = IoC.Get<SimpleContainer>();
 				var settings = IoC.Get<AppSettings>();
-				container.RegisterInstance(typeof(FactorioEmulator), null, FactorioEmulator.Create(settings.FactorioPath, settings.ModsPath, IoC.Get<AppSettings>().FactorioModLoaderCache));
+				container.RegisterInstance(typeof(FactorioEmulator), null, await FactorioEmulator.Create(settings.FactorioPath, settings.ModsPath, IoC.Get<AppSettings>().FactorioModLoaderCache));
 			}
 		}
 

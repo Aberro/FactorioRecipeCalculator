@@ -6,7 +6,27 @@ namespace RecipeCalculator.ViewModels.Data
 {
 	public class ProductViewModel : PropertyChangedBase
 	{
-		public virtual double Amount { get; }
+		private double _amount;
+		private string _amountText;
+		public virtual double Amount
+		{
+			get => _amount;
+			set
+			{
+				_amount = value;
+				NotifyOfPropertyChange();
+				AmountText = Utils.Utils.HumanizeValue(Item, value);
+			}
+		}
+		public string AmountText
+		{
+			get => _amountText;
+			private set
+			{
+				_amountText = value;
+				NotifyOfPropertyChange();
+			}
+		}
 		public ItemViewModel Item { get; }
 		public SubgroupViewModel Subgroup { get; }
 		private ProductViewModel(IProduct product)
@@ -15,15 +35,16 @@ namespace RecipeCalculator.ViewModels.Data
 			{
 				case IItemProduct item:
 					Item = ItemViewModel.Create(item.Item);
-					Amount = (item.Amount ?? (item.AmountMin!.Value + item.AmountMax!.Value) / 2.0) * item.Probability;
+					_amount = (item.Amount ?? (item.AmountMin!.Value + item.AmountMax!.Value) / 2.0) * item.Probability;
 					break;
 				case IFluidProduct fluid:
 					Item = ItemViewModel.Create(fluid.Fluid);
-					Amount = (fluid.Amount ?? (fluid.AmountMin!.Value + fluid.AmountMax!.Value) / 2.0) * fluid.Probability;
+					_amount = (fluid.Amount ?? (fluid.AmountMin!.Value + fluid.AmountMax!.Value) / 2.0) * fluid.Probability;
 					break;
 				default:
 					throw new NotSupportedException("Unknown product type!");
 			}
+			_amountText = Utils.Utils.HumanizeValue(Item, _amount);
 			Subgroup = Item.Subgroup;
 		}
 
@@ -31,26 +52,28 @@ namespace RecipeCalculator.ViewModels.Data
 		{
 			Item = product;
 			Subgroup = product.Subgroup;
-			Amount = amount;
+			_amount = amount;
+			_amountText = Utils.Utils.HumanizeValue(Item, amount);
 		}
 		protected ProductViewModel(ProductViewModel copyFrom)
 		{
 			Item = copyFrom.Item;
 			Subgroup = copyFrom.Subgroup;
-			Amount = copyFrom.Amount;
+			_amount = copyFrom.Amount;
+			_amountText = Utils.Utils.HumanizeValue(Item, copyFrom.Amount);
 		}
 
 		public static ProductViewModel Create(ItemViewModel product, double amount)
 		{
-			return new ProductViewModel(product, amount);
+			return new (product, amount);
 		}
 		public static ProductViewModel Create(IProduct product)
 		{
-			return new ProductViewModel(product);
+			return new (product);
 		}
 		public static ProductViewModel Create(ProductViewModel copyFrom)
 		{
-			return new ProductViewModel(copyFrom);
+			return new (copyFrom);
 		}
 	}
 }

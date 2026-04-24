@@ -25,9 +25,10 @@ namespace RecipeCalculator.ViewModels
 			get => _settings.FactorioPath;
 			set
 			{
-				_settings.FactorioPath = value;
-				NotifyOfPropertyChange();
-				AutoPickModsFolder();
+                FactorioPathValid = Directory.Exists(value);
+                _settings.FactorioPath = value;
+                AutoPickModsFolder();
+                NotifyOfPropertyChange();
 			}
 		}
 
@@ -37,7 +38,8 @@ namespace RecipeCalculator.ViewModels
 			set
 			{
 				_settings.ModsPath = value;
-				NotifyOfPropertyChange();
+                ModsPathValid = Directory.Exists(ModsPath);
+                NotifyOfPropertyChange();
 			}
 		}
 
@@ -100,8 +102,6 @@ namespace RecipeCalculator.ViewModels
 			// Run checks synchronously to initialize values
 			FactorioPathValid = Directory.Exists(FactorioPath);
 			ModsPathValid = Directory.Exists(ModsPath);
-
-			BackgroundUpdate();
 		}
 
 		private void SettingsOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -159,30 +159,6 @@ namespace RecipeCalculator.ViewModels
 			catch{ /**/ }
 
 			return currentSetting;
-		}
-
-		private async void BackgroundUpdate()
-		{
-			var lastUpdate = DateTime.Now;
-			while (!_closing)
-			{
-				await Task.Delay(TimeSpan.FromSeconds(0.05));
-				if (!IsActive)
-				{
-					if (DateTime.Now - lastUpdate < TimeSpan.FromSeconds(60))
-						continue;
-				}
-				else
-				{
-					if (DateTime.Now - lastUpdate < TimeSpan.FromSeconds(0.3))
-						continue;
-				}
-
-				FactorioPathValid = Directory.Exists(FactorioPath);
-				ModsPathValid = Directory.Exists(ModsPath);
-
-				lastUpdate = DateTime.Now;
-			}
 		}
 
 		private void AutoPickModsFolder()

@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="RecipeCalculator.Views.Data.SubFactoryView"
+<UserControl x:Class="RecipeCalculator.Views.Data.SubFactoryView"
 			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
@@ -8,29 +8,32 @@
 			 xmlns:ui="http://schemas.modernwpf.com/2019"
 			 xmlns:cal="http://caliburnmicro.com"
 			 xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+			 xmlns:extensions="clr-namespace:RecipeCalculator.Extensions"
+			 xmlns:converters="clr-namespace:RecipeCalculator.Converters"
+			 xmlns:prototypes="clr-namespace:FactorioModLoader.Prototypes;assembly=FactorioModLoader"
 			 mc:Ignorable="d" 
 			 d:DesignHeight="450" d:DesignWidth="800"
 			 d:DataContext="{d:DesignInstance Type=data:SubFactoryViewModel}">
 	<UserControl.Resources>
 		<DataTemplate x:Key="IngredientTemplate" DataType="{x:Type data:IngredientViewModel}">
 			<Button HorizontalAlignment="Left"
-					Margin="1,5"
-			        cal:Message.Attach="AddRecipeByIngredient($dataContext)"
-			        cal:Action.TargetWithoutContext="{Binding RelativeSource={RelativeSource AncestorType=local:SubFactoryView, Mode=FindAncestor}}">
+					Margin="2,5"
+					cal:Message.Attach="AddRecipeByIngredient($dataContext)"
+					cal:Action.TargetWithoutContext="{Binding RelativeSource={RelativeSource AncestorType=local:SubFactoryView, Mode=FindAncestor}, Path=DataContext}">
 				<StackPanel Orientation="Vertical">
 					<local:FactorioIcon DataContext="{Binding Item.Icon}" Width="40" Height="40" VerticalAlignment="Top"/>
-					<TextBlock Margin="0,0,0,-8" Text="{Binding Amount, StringFormat=F}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+					<TextBlock Margin="0,0,0,-7" Text="{Binding AmountText, StringFormat=F}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
 				</StackPanel>
 			</Button>
 		</DataTemplate>
 		<DataTemplate x:Key="ProductTemplate" DataType="{x:Type data:ProductViewModel}">
 			<Button HorizontalAlignment="Left"
-			        Margin="1,5"
-			        cal:Message.Attach="AddRecipeByProduct($dataContext)"
-			        cal:Action.TargetWithoutContext="{Binding RelativeSource={RelativeSource AncestorType=local:SubFactoryView, Mode=FindAncestor}}">
+					Margin="2,5"
+					cal:Message.Attach="AddRecipeByProduct($dataContext)"
+					cal:Action.TargetWithoutContext="{Binding RelativeSource={RelativeSource AncestorType=local:SubFactoryView, Mode=FindAncestor}, Path=DataContext}">
 				<StackPanel Orientation="Vertical">
 					<local:FactorioIcon DataContext="{Binding Item.Icon}" Width="40" Height="40" VerticalAlignment="Top"/>
-					<TextBlock Margin="0,0,0,-8" Text="{Binding Amount, StringFormat=F}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+					<TextBlock Margin="0,0,0,-7" Text="{Binding AmountText, StringFormat=F}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
 				</StackPanel>
 			</Button>
 		</DataTemplate>
@@ -42,21 +45,96 @@
 		</Grid.RowDefinitions>
 		<StackPanel Grid.Row="0">
 			<GroupBox Header="Products:">
-				<ui:ItemsRepeater ItemsSource="{Binding ResultItems}" ItemTemplate="{StaticResource ProductTemplate}">
-					<ui:ItemsRepeater.Layout>
-						<ui:StackLayout Orientation="Horizontal"/>
-					</ui:ItemsRepeater.Layout>
-				</ui:ItemsRepeater>
+				<GroupBox.Resources>
+					<CollectionViewSource x:Key="FilteredProducts" IsLiveFilteringRequested="True" IsLiveSortingRequested="True" Source="{Binding ResultItems}" Filter="FilteredProducts_Filter"/>
+				</GroupBox.Resources>
+				<!--ItemsSource="{Binding Source={StaticResource FilteredProducts}, Mode=OneWay}"-->
+				<ItemsControl HorizontalAlignment="Left">
+					<ItemsControl.ItemsSource>
+						<CompositeCollection>
+							<CollectionContainer Collection="{Binding Source={StaticResource FilteredProducts}, Mode=OneWay}"/>
+							<Button Width="61" Height="65" Margin="1,5" HorizontalAlignment="Left"
+							        cal:Message.Attach="AddTarget">
+								<ui:SymbolIcon Symbol="Add"/>
+							</Button>
+						</CompositeCollection>
+					</ItemsControl.ItemsSource>
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<WrapPanel Orientation="Horizontal"/>
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+					<ItemsControl.ItemTemplate>
+						<DataTemplate DataType="{x:Type data:ProductViewModel}">
+							<ToggleButton HorizontalAlignment="Left"
+										  Margin="1,5"
+										  Checked="ToggleButton_CheckedChanged"
+										  Unchecked="ToggleButton_CheckedChanged"
+										  IsChecked="{Binding Path=.,
+												Mode=OneWay,
+												Converter={StaticResource IsTypeConverter}, 
+												ConverterParameter={extensions:NestedType data:SubFactoryViewModel.TargetProductViewModel} }"
+										  cal:Message.Attach=
+										  "[Event Click] = [Action AddRecipeByProduct($dataContext)];
+										  [Event MouseRightButtonUp] = [Action RemoveTargetProduct($dataContext)]"
+										  cal:Action.TargetWithoutContext="{Binding RelativeSource={RelativeSource AncestorType=local:SubFactoryView, Mode=FindAncestor}, Path=DataContext}">
+								<StackPanel Orientation="Vertical">
+									<local:FactorioIcon DataContext="{Binding Item.Icon}" Width="40" Height="40" VerticalAlignment="Top"/>
+									<TextBox Visibility="{Binding 
+												RelativeSource={RelativeSource AncestorType=ToggleButton}, 
+												UpdateSourceTrigger=PropertyChanged,
+												Path=IsChecked, 
+												Converter={StaticResource BoolToVisibilityConverter}}" 
+											TextAlignment="Center"
+											HorizontalContentAlignment="Center"
+											VerticalContentAlignment="Top"
+											MinWidth="0"
+											MinHeight="0"
+											Padding="0,0,2,0"
+											Margin="0,0,0,-7" 
+											Text="{Binding TargetAmount, StringFormat=F}" 
+											BorderThickness="0"
+											Background="Transparent"
+											HorizontalAlignment="Center" 
+											VerticalAlignment="Bottom"
+											ui:TextBoxHelper.IsDeleteButtonVisible="False"
+											KeyDown="TextBox_KeyDown" />
+									<TextBlock Visibility="{Binding 
+												RelativeSource={RelativeSource AncestorType=ToggleButton}, 
+												Path=IsChecked, 
+												Converter={StaticResource BoolToVisibilityInvConverter}}" 
+											Margin="0,0,0,-7" 
+											Padding="0"
+											Text="{Binding AmountText, StringFormat=F}" 
+											HorizontalAlignment="Center" 
+											VerticalAlignment="Bottom"/>
+								</StackPanel>
+							</ToggleButton>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
 			</GroupBox>
 			<GroupBox Header="Ingredients:">
-				<ui:ItemsRepeater ItemsSource="{Binding IngredientItems}" ItemTemplate="{StaticResource IngredientTemplate}">
+				<GroupBox.Resources>
+					<CollectionViewSource x:Key="FilteredIngredients" IsLiveFilteringRequested="True" IsLiveSortingRequested="True" Source="{Binding IngredientItems}" Filter="FilteredIngredients_Filter"/>
+				</GroupBox.Resources>
+				<ItemsControl ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Source={StaticResource FilteredIngredients}}" ItemTemplate="{StaticResource IngredientTemplate}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<WrapPanel Orientation="Horizontal"/>
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+				</ItemsControl>
+				<!--<ui:ItemsRepeater ItemsSource="{Binding Source={StaticResource FilteredIngredients}, Mode=OneWay}" ItemTemplate="{StaticResource IngredientTemplate}">
 					<ui:ItemsRepeater.Layout>
 						<ui:StackLayout Orientation="Horizontal"/>
 					</ui:ItemsRepeater.Layout>
-				</ui:ItemsRepeater>
+				</ui:ItemsRepeater>-->
 			</GroupBox>
 		</StackPanel>
-		<ListView Grid.Row="1" ItemsSource="{Binding SubFactories}" Style="{StaticResource {x:Static GridView.GridViewStyleKey}}" BorderBrush="White" BorderThickness="1">
+		<ListView Grid.Row="1" ItemsSource="{Binding SubFactories}" 
+		          VerticalContentAlignment="Center"
+		          BorderBrush="White" BorderThickness="1">
 			<b:Interaction.Triggers>
 				<b:EventTrigger EventName="KeyDown">
 					<cal:ActionMessage MethodName="Delete">
@@ -66,43 +144,119 @@
 			</b:Interaction.Triggers>
 			<ListView.View>
 				<GridView>
-					<GridViewColumn Header="Icon">
+					<GridViewColumn Header="Icon" Width="100">
 						<GridViewColumn.CellTemplate>
 							<DataTemplate DataType="{x:Type data:SubFactoryViewModel}">
 								<local:FactorioIcon Margin="0,12,0,0" DataContext="{Binding Icon}" Width="40" Height="40"/>
 							</DataTemplate>
 						</GridViewColumn.CellTemplate>
 					</GridViewColumn>
-					<GridViewColumn Header="Crafting machine">
+					<GridViewColumn Header="Recipe" Width="200">
 						<GridViewColumn.CellTemplate>
 							<DataTemplate DataType="{x:Type data:SubFactoryViewModel}">
-								<StackPanel Orientation="Vertical" Margin="1,5" HorizontalAlignment="Left">
-									<!-- This is fine to fail binding here, we should show this only for RecipeSubFactoryViewModel -->
-									<local:FactorioIcon Margin="0,12,0,0" DataContext="{Binding CraftingMachine.Icon}" Width="40" Height="40"/>
-									<TextBlock Margin="0,0,0,-8" Text="{Binding Amount, StringFormat=F}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
-								</StackPanel>
+								<TextBlock VerticalAlignment="Stretch" Text="{Binding Name}"/>
 							</DataTemplate>
 						</GridViewColumn.CellTemplate>
 					</GridViewColumn>
-					<GridViewColumn Header="Ingredients">
+					<GridViewColumn Header="Crafting machine" Width="100">
 						<GridViewColumn.CellTemplate>
-							<DataTemplate DataType="{x:Type data:SubFactoryViewModel}">
-								<ui:ItemsRepeater ItemsSource="{Binding IngredientItems}"  ItemTemplate="{StaticResource IngredientTemplate}">
-									<ui:ItemsRepeater.Layout>
-										<ui:StackLayout Orientation="Horizontal"/>
-									</ui:ItemsRepeater.Layout>
-								</ui:ItemsRepeater>
+							<DataTemplate DataType="{x:Type data:RecipeSubFactoryViewModel}">
+								<ui:DropDownButton Margin="2,5" HorizontalAlignment="Left">
+									<ui:DropDownButton.Flyout>
+										<ui:Flyout>
+											<StackPanel Orientation="Vertical">
+												<TextBlock Text="Choose machine:"/>
+												<ListView ItemsSource="{Binding Recipe.Category.CraftingMachines}"
+														  SelectedItem="{Binding CraftingMachine}">
+													<ListView.View>
+														<GridView>
+															<GridViewColumn Header="Icon">
+																<GridViewColumn.CellTemplate>
+																	<DataTemplate DataType="{x:Type data:CraftingMachineViewModel}">
+																		<local:FactorioIcon DataContext="{Binding Icon}" Width="40" Height="40"/>
+																	</DataTemplate>
+																</GridViewColumn.CellTemplate>
+															</GridViewColumn>
+															<GridViewColumn Header="Name" DisplayMemberBinding="{Binding LocalizedName}"/>
+														</GridView>
+													</ListView.View>
+												</ListView>
+											</StackPanel>
+										</ui:Flyout>
+									</ui:DropDownButton.Flyout>
+									<StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+										<!-- This is fine to fail binding here, we should show this only for RecipeSubFactoryViewModel -->
+										<local:FactorioIcon VerticalAlignment="Top" DataContext="{Binding CraftingMachine.Icon}" Width="40" Height="40"/>
+										<TextBlock Margin="0,0,0,-7" Text="{Binding Amount, StringFormat=F}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+									</StackPanel>
+								</ui:DropDownButton>
 							</DataTemplate>
 						</GridViewColumn.CellTemplate>
 					</GridViewColumn>
-					<GridViewColumn Header="Products">
+					<GridViewColumn Header="Energy" Width="120">
+						<GridViewColumn.CellTemplate>
+							<DataTemplate DataType="{x:Type data:RecipeSubFactoryViewModel}">
+								<DataTemplate.Resources>
+									<converters:SwitchConverter x:Key="IsEnergyRequired">
+										<converters:SwitchConverterCase When="{x:Static prototypes:EnergyType.Burner}" Then="True"/>
+										<converters:SwitchConverterCase When="{x:Static prototypes:EnergyType.Fluid}" Then="True"/>
+									</converters:SwitchConverter>
+								</DataTemplate.Resources>
+								<ui:DropDownButton Margin="2,5" HorizontalAlignment="Left" 
+								                   AllowDrop="{Binding CraftingMachine.EnergyRequired.Type, Converter={StaticResource IsEnergyRequired}, Mode=OneWay}">
+									<ui:DropDownButton.Flyout>
+										<ui:Flyout>
+											<StackPanel Orientation="Vertical">
+												<TextBlock Text="Choose fuel:"/>
+												<ListView ItemsSource="{Binding CraftingMachine.EnergyRequired.AcceptableFuel}"
+												          SelectedItem="{Binding EnergyRequired.Fuel}">
+													<ListView.View>
+														<GridView>
+															<GridViewColumn Header="Icon">
+																<GridViewColumn.CellTemplate>
+																	<DataTemplate DataType="{x:Type data:ItemViewModel}">
+																		<local:FactorioIcon DataContext="{Binding Icon}" Width="40" Height="40"/>
+																	</DataTemplate>
+																</GridViewColumn.CellTemplate>
+															</GridViewColumn>
+															<GridViewColumn Header="Name" DisplayMemberBinding="{Binding LocalizedName}"/>
+														</GridView>
+													</ListView.View>
+												</ListView>
+											</StackPanel>
+										</ui:Flyout>
+									</ui:DropDownButton.Flyout>
+									<StackPanel Orientation="Vertical" HorizontalAlignment="Stretch">
+										<local:FactorioIcon VerticalAlignment="Top" DataContext="{Binding EnergyRequired.Icon}" Height="40"/>
+										<TextBlock Margin="0,0,0,-7" Text="{Binding EnergyRequired.Ingredient.AmountText}" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+									</StackPanel>
+								</ui:DropDownButton>
+							</DataTemplate>
+						</GridViewColumn.CellTemplate>
+					</GridViewColumn>
+					<GridViewColumn Header="Ingredients" Width="300">
 						<GridViewColumn.CellTemplate>
 							<DataTemplate DataType="{x:Type data:SubFactoryViewModel}">
-								<ui:ItemsRepeater ItemsSource="{Binding ResultItems}"  ItemTemplate="{StaticResource ProductTemplate}">
-									<ui:ItemsRepeater.Layout>
-										<ui:StackLayout Orientation="Horizontal"/>
-									</ui:ItemsRepeater.Layout>
-								</ui:ItemsRepeater>
+								<ItemsControl ItemsSource="{Binding IngredientItems}"  ItemTemplate="{StaticResource IngredientTemplate}">
+									<ItemsControl.ItemsPanel>
+										<ItemsPanelTemplate>
+											<WrapPanel Orientation="Horizontal"/>
+										</ItemsPanelTemplate>
+									</ItemsControl.ItemsPanel>
+								</ItemsControl>
+							</DataTemplate>
+						</GridViewColumn.CellTemplate>
+					</GridViewColumn>
+					<GridViewColumn Header="Products" Width="300">
+						<GridViewColumn.CellTemplate>
+							<DataTemplate DataType="{x:Type data:SubFactoryViewModel}">
+								<ItemsControl ItemsSource="{Binding ResultItems}"  ItemTemplate="{StaticResource ProductTemplate}">
+									<ItemsControl.ItemsPanel>
+										<ItemsPanelTemplate>
+											<WrapPanel Orientation="Horizontal"/>
+										</ItemsPanelTemplate>
+									</ItemsControl.ItemsPanel>
+								</ItemsControl>
 							</DataTemplate>
 						</GridViewColumn.CellTemplate>
 					</GridViewColumn>

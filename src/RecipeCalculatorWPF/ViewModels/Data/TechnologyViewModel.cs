@@ -202,12 +202,12 @@ namespace RecipeCalculator.ViewModels.Data
 			else
 			{
 				var name = "technology-name." + _technology.Name;
-				if (!emulator.TryLocalizeString(IoC.Get<AppSettings>().Locale, new LocalizedString(name), out var localized))
+				if (!emulator.TryLocalizeString(IoC.Get<AppSettings>().Locale, new LocalisedString(name), out var localized))
 				{
 					if (i < _technology.Name.Length)
 					{
 						name = "technology-name." + _technology.Name.Substring(0, i-1);
-						LocalizedName = emulator.LocalizeString(IoC.Get<AppSettings>().Locale, new LocalizedString(name));
+						LocalizedName = emulator.LocalizeString(IoC.Get<AppSettings>().Locale, new LocalisedString(name));
 					}
 					else
 					{

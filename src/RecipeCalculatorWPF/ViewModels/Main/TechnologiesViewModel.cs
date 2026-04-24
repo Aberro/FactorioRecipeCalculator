@@ -18,7 +18,7 @@ namespace RecipeCalculator.ViewModels.Main
 		private TechnologyViewModel? _selectedTechnology;
 		private IObservableCollection<TechnologyViewModel> _technologies = null!;
 		private IEnumerable<string> _technologyNames = null!;
-		private readonly TaskCompletionSource<bool> _loading = new TaskCompletionSource<bool>();
+		private readonly TaskCompletionSource _loading = new();
 		private IEnumerable<IngredientViewModel> _ingredientTypes = null!;
 
 		public Task Loading => _loading.Task;
@@ -101,42 +101,33 @@ namespace RecipeCalculator.ViewModels.Main
 		{
 			_emulator = IoC.Get<FactorioEmulator>();
 			var project = IoC.Get<Project>();
-			_emulator.Loading.ContinueWith((_) =>
+			_emulator.Loading.ContinueWith(async (_) =>
 			{
 				IsEnabled = true;
 				IsEnabled = true;
 				if (_emulator.Data == null)
 					throw new ApplicationException();
-				Task.Run(async () =>
-				{
-					var expensive = IoC.Get<AppSettings>().ExpensiveMode;
-					Technologies = new BindableCollection<TechnologyViewModel>(
-						_emulator.Data.Technology.Values
-							// Filter
-							.Where(x =>
-								expensive
-									? !x.Expensive.Hidden
-									: !x.Normal.Hidden)
-							// Convert to VM
-							.Select(TechnologyViewModel.Create));
-					TechnologyNames = Technologies.Select(x => x.LocalizedName);
-					IngredientTypes = Technologies.SelectMany(x => x.Ingredients).Distinct();
-					await project.Loading;
-					ResearchedTechnologies.AddRange(
-						project.Model.ResearchedTechnologies
-							.Join(
-								Technologies, 
-								x => x.Name, 
-								y => y.Name, 
-								(x, y) => y));
-					_loading.SetResult(true);
-					//Task.Run(() =>
-					//{
-					//	// Start caching icons in background
-					//	foreach (var tech in Technologies)
-					//		OnUIThread(() => _ = tech.Icon.Image);
-					//});
-				});
+				var expensive = IoC.Get<AppSettings>().ExpensiveMode;
+				Technologies = new BindableCollection<TechnologyViewModel>(
+					_emulator.Data.Technology.Values
+						// Filter
+						.Where(x =>
+							expensive
+								? !x.Expensive.Hidden
+								: !x.Normal.Hidden)
+						// Convert to VM
+						.Select(TechnologyViewModel.Create));
+				TechnologyNames = Technologies.Select(x => x.LocalizedName);
+				IngredientTypes = Technologies.SelectMany(x => x.Ingredients).Distinct();
+				await project.Loading;
+				ResearchedTechnologies.AddRange(
+					project.Model.ResearchedTechnologies
+						.Join(
+							Technologies, 
+							x => x.Name, 
+							y => y.Name, 
+							(_, y) => y));
+				_loading.SetResult();
 			});
 		}
 		public void Research(TechnologyViewModel technology)

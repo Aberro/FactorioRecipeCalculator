@@ -9,28 +9,37 @@ namespace RecipeCalculator.ViewModels.Data
 		public FactorioIcon Icon { get; }
 		public ItemViewModel Item { get; }
 		public virtual double Amount { get; }
+		public string AmountText
+		{
+			get;
+		}
+
 		protected IngredientViewModel(IIngredient ingredient)
 		{
+			double amount;
 			if (ingredient is IItemIngredient item)
 			{
 				Icon = FactorioIcon.Create(item.Item.Icon);
 				Item = ItemViewModel.Create(item.Item);
-				Amount = item.Amount;
+				amount = item.Amount;
 			}
 			else if (ingredient is IFluidIngredient fluid)
 			{
 				Icon = FactorioIcon.Create(fluid.Fluid.Icon);
 				Item = ItemViewModel.Create(fluid.Fluid);
-				Amount = (float)fluid.Amount;
+				amount = (float)fluid.Amount;
 			}
 			else if (ingredient is IToolIngredient tool)
 			{
 				Icon = FactorioIcon.Create(tool.Item.Icon);
 				Item = ItemViewModel.Create(tool.Item);
-				Amount = tool.Amount;
+				amount = tool.Amount;
 			}
 			else
 				throw new ApplicationException();
+			// ReSharper disable once VirtualMemberCallInConstructor
+			Amount = amount;
+			AmountText = Utils.Utils.HumanizeValue(Item, amount);
 		}
 
 		protected IngredientViewModel(ItemViewModel ingredient, double amount)
@@ -38,6 +47,7 @@ namespace RecipeCalculator.ViewModels.Data
 			Icon = ingredient.Icon;
 			Item = ingredient;
 			Amount = amount;
+			AmountText = Utils.Utils.HumanizeValue(Item, amount);
 		}
 
 		protected IngredientViewModel(IngredientViewModel copyFrom)
@@ -45,19 +55,20 @@ namespace RecipeCalculator.ViewModels.Data
 			Icon = copyFrom.Icon;
 			Item = copyFrom.Item;
 			Amount = copyFrom.Amount;
+			AmountText = Utils.Utils.HumanizeValue(copyFrom.Item, copyFrom.Amount);
 		}
 
 		public static IngredientViewModel Create(IIngredient ingredient)
 		{
-			return new IngredientViewModel(ingredient);
+			return new (ingredient);
 		}
 		public static IngredientViewModel Create(ItemViewModel ingredient, double amount)
 		{
-			return new IngredientViewModel(ingredient, amount);
+			return new (ingredient, amount);
 		}
 		public static IngredientViewModel Create(IngredientViewModel copyFrom)
 		{
-			return new IngredientViewModel(copyFrom);
+			return new (copyFrom);
 		}
 	}
 }

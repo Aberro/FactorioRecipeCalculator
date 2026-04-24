@@ -5,16 +5,16 @@ using FactorioModLoader.Prototypes;
 
 namespace RecipeCalculator.ViewModels.Data
 {
-	[DebuggerDisplay("\\{{Name}\\}")]
+	[DebuggerDisplay("\\{{" + nameof(Name) + "}\\}")]
 	public class SubgroupViewModel
 	{
-		private static readonly ConcurrentDictionary<string, SubgroupViewModel> SubgroupsMap = new ConcurrentDictionary<string, SubgroupViewModel>();
+		private static readonly ConcurrentDictionary<string, SubgroupViewModel> SubgroupsMap = new();
 		public IItemSubgroup Subgroup { get; }
 		public string Order { get; }
 		public IObservableCollection<ItemViewModel> Items { get; } = new BindableCollection<ItemViewModel>();
 		public IObservableCollection<RecipeViewModel> Recipes { get; } = new BindableCollection<RecipeViewModel>();
 		public string Name { get; }
-		
+
 		public static SubgroupViewModel Create(IItemSubgroup subgroup)
 		{
 			if (!SubgroupsMap.TryGetValue(subgroup.Name, out var result))
@@ -41,14 +41,14 @@ namespace RecipeCalculator.ViewModels.Data
 			group.AddSubgroup(this);
 		}
 
-		private readonly object _addItemSynchronizationObject = new object();
+		private readonly object _addItemSynchronizationObject = new();
 		public void AddItem(ItemViewModel item)
 		{
 			lock (_addItemSynchronizationObject)
 				if (!Items.Contains(item))
 					Items.Add(item);
 		}
-		private readonly object _addRecipeSynchronizationObject = new object();
+		private readonly object _addRecipeSynchronizationObject = new();
 		public void AddRecipe(RecipeViewModel recipe)
 		{
 			lock(_addRecipeSynchronizationObject)

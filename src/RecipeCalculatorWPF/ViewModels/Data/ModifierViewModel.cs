@@ -20,6 +20,7 @@ namespace RecipeCalculator.ViewModels.Data
 				NotifyOfPropertyChange();
 			}
 		}
+		public Modifier Modifier => _modifier;
 
 		public ModifierViewModel(Modifier modifier)
 		{

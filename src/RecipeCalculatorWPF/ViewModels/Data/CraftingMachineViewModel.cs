@@ -15,6 +15,9 @@ namespace RecipeCalculator.ViewModels.Data
 		private static readonly ConcurrentDictionary<string, CraftingMachineViewModel> CraftingMachinesMap =
 			new ConcurrentDictionary<string, CraftingMachineViewModel>();
 		public ICraftingMachine CraftingMachine { get; }
+		public EnergyViewModel EnergyRequired { get; }
+		public double CraftingSpeed { get; }
+		public double Productivity { get; }
 		public static CraftingMachineViewModel Create(ICraftingMachine craftingMachine)
 		{
 			if (!CraftingMachinesMap.TryGetValue(craftingMachine.Name, out var result))
@@ -36,6 +39,9 @@ namespace RecipeCalculator.ViewModels.Data
 		private CraftingMachineViewModel(ICraftingMachine craftingMachine, IItem item) : base(item ?? throw new ApplicationException())
 		{
 			CraftingMachine = craftingMachine;
+			CraftingSpeed = craftingMachine.CraftingSpeed;
+			Productivity = craftingMachine.BaseProductivity;
+			EnergyRequired = EnergyViewModel.Create(craftingMachine.EnergySource, craftingMachine.EnergyUsage);
 		}
 		public new static CraftingMachineViewModel? Create(string craftingMachine)
 		{

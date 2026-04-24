@@ -109,7 +109,18 @@ namespace RecipeCalculator.Utils
 		[PublicAPI]
 		public static T Get<T>(string? key = null)
 		{
-			return (T)GetInstance(typeof(T), key);
+            var instance = GetInstance(typeof(T), key);
+            if(instance is T)
+                return (T)instance;
+            else if(instance is Task<T> task)
+            {
+                if(!task.IsCompleted)
+                    throw new ApplicationException("Instance is not ready!");
+                else
+                    return task.Result;
+            }
+            else
+                throw new ApplicationException("Instance not found!");
 		}
 
 		/// <summary>
@@ -142,7 +153,8 @@ namespace RecipeCalculator.Utils
 		{
 			void Handler(Type service)
 			{
-				if (service != typeof(T)) return;
+				if (service != typeof(T))
+                    return;
 				RegisteredEventRemover(Handler);
 				callback();
 			}

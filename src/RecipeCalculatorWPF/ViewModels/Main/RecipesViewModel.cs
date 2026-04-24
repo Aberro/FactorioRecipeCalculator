@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using Caliburn.Micro;
 using FactorioModLoader;
+using FactorioModLoader.Prototypes;
 using JetBrains.Annotations;
 using RecipeCalculator.Models;
 using RecipeCalculator.ViewModels.Data;
@@ -16,12 +17,12 @@ namespace RecipeCalculator.ViewModels.Main
 {
 	public class RecipesViewModel : BaseMainViewModel
 	{
-		private readonly TaskCompletionSource<bool> _loading = new TaskCompletionSource<bool>();
+		private readonly TaskCompletionSource _loading = new();
 		private IObservableCollection<RecipeViewModel> _recipes = null!;
 		private FactorioEmulator _emulator = null!;
 		private SubFactoryViewModel? _selectedFactory;
 
-		public override bool IsEnabled => base.IsEnabled && IoC.Get<FactorioEmulator>()?.Data != null;
+		public override bool IsEnabled => base.IsEnabled && IoC.Get<FactorioEmulator>().Data != null;
 		public Task Loading => _loading.Task;
 		public IObservableCollection<RecipeViewModel> Recipes
 		{
@@ -32,7 +33,7 @@ namespace RecipeCalculator.ViewModels.Main
 				NotifyOfPropertyChange();
 			}
 		}
-		public IObservableCollection<FactoryViewModel> Factories { get; } = new BindableCollection<FactoryViewModel>();
+		public IObservableCollection<SubFactoryViewModel> Factories { get; } = new BindableCollection<SubFactoryViewModel>();
 		public SubFactoryViewModel? SelectedFactory
 		{
 			get => _selectedFactory;
@@ -59,14 +60,14 @@ namespace RecipeCalculator.ViewModels.Main
 			     || e.Action == NotifyCollectionChangedAction.Replace)
 				&& e.NewItems != null)
 			{
-				project.Model.Factories.AddRange(e.NewItems.Cast<FactoryViewModel>().Select(x => x.Model));
+				project.Model.Factories.AddRange(e.NewItems.Cast<SubFactoryViewModel>().Select(x => x.Model));
 			}
 			else if ((e.Action == NotifyCollectionChangedAction.Remove
 			     || e.Action == NotifyCollectionChangedAction.Replace)
 			    && e.OldItems != null)
 			{
 				project.Model.Factories.RemoveAll(x =>
-					e.OldItems.Cast<FactoryViewModel>().Select(y => y.Model).Contains(x));
+					e.OldItems.Cast<SubFactoryViewModel>().Select(y => y.Model).Contains(x));
 			}
 			else if (e.Action == NotifyCollectionChangedAction.Reset)
 			{
@@ -85,7 +86,10 @@ namespace RecipeCalculator.ViewModels.Main
 			{
 				if (choose.Selected != null)
 				{
-					var factory = new FactoryViewModel(choose.Selected);
+					ItemViewModel target = choose.Selected;
+					var factory = SubFactoryViewModel.Create(target.LocalizedName, target.Icon);
+					factory.ResultItems.Add(SubFactoryViewModel.TargetProductViewModel.Create(target, 1, 1));
+					factory.Solve();
 					Factories.Add(factory);
 					SelectedFactory = factory;
 				}
@@ -109,10 +113,13 @@ namespace RecipeCalculator.ViewModels.Main
 			if (await MessageBox.ShowAsync($"Are you sure you want to delete {subFactory.Name}?", "Are you sure?",
 				MessageBoxButton.YesNo) == MessageBoxResult.Yes)
 			{
-				Factories
-					.Select(x => FindParent(x, subFactory))
-					.First(x => x != null)?
-					.SubFactories.Remove(subFactory);
+				if (Factories.Contains(subFactory))
+					Factories.Remove(subFactory);
+				else
+					Factories
+						.Select(x => FindParent(x, subFactory))
+						.First(x => x != null)?
+						.SubFactories.Remove(subFactory);
 				IoC.Get<Project>().Save();
 			}
 		}
@@ -125,26 +132,70 @@ namespace RecipeCalculator.ViewModels.Main
 		{
 			_emulator = IoC.Get<FactorioEmulator>();
 			var project = IoC.Get<Project>();
-			_emulator.Loading.ContinueWith(async (_) =>
+			Task.WhenAll(_emulator.Loading, IoC.Get<TechnologiesViewModel>().Loading, ItemViewModel.Loading)
+				.ContinueWith(async (_) =>
 			{
 				if (_emulator.Data == null)
 					throw new ApplicationException();
 				var expensive = IoC.Get<AppSettings>().ExpensiveMode;
-				_emulator.Data.ItemGroup.Values.Apply(group => GroupViewModel.Create(group));
-				_emulator.Data.ItemSubgroup.Values.Apply(subgroup => SubgroupViewModel.Create(subgroup));
 				Recipes = new BindableCollection<RecipeViewModel>(
 					_emulator.Data.Recipe.Values
-						.Where(x =>
+						.Where(recipe =>
 							expensive
-								? !x.Expensive.Hidden
-								: !x.Normal.Hidden)
+								? !recipe.Expensive.Hidden
+								: !recipe.Normal.Hidden)
 						.Select(RecipeViewModel.Create));
+				CalculateAvailability();
 				await project.Loading;
 				Factories.AddRange(
-					project.Model.Factories.Select(x => CreateSubFactoryFromModel(x, true)).Where(x => x != null).Cast<FactoryViewModel>());
+					// ReSharper nullability bug_
+					// ReSharper disable once RedundantEnumerableCastCall
+					project.Model.Factories
+						.Select(subFactoryModel => CreateSubFactoryFromModel(subFactoryModel, true))
+						.Where(subFactoryViewModel => subFactoryViewModel != null)
+						.Cast<SubFactoryViewModel>());
 				IsEnabled = true;
-				_loading.SetResult(true);
+				_loading.SetResult();
 			});
+		}
+		private void CalculateAvailability()
+		{
+			// First, collect all mineable resources:
+			_emulator.Data!.Resources
+				.Where(pair => pair.Value.Minable != null && pair.Value.Minable.RequiredFluid == null)
+				.Apply(pair => pair.Value.Minable!.Results
+					.Apply(product =>
+					{
+						var itemVM = product switch
+						{
+							IFluidProduct fluid =>
+								ItemViewModel.Create(fluid.Fluid),
+							IItemProduct item =>
+								ItemViewModel.Create(item.Item),
+							_ => throw new ArgumentOutOfRangeException(nameof(product))
+						};
+						itemVM.Available = true;
+						itemVM.Cost = pair.Value.Minable.MiningTime;
+					}));
+			// Then, search recipes available without technologies
+			Recipes
+				.Where(recipe => recipe.Enabled && !recipe.Hidden)
+				.Apply(recipe => recipe.Results
+					.Apply(product =>
+					{
+						product.Item.Available = true;
+					}));
+
+			IoC.Get<TechnologiesViewModel>().ResearchedTechnologies.Apply(x => x.Effects.Apply(y =>
+			{
+				switch (y.Modifier)
+				{
+					case UnlockRecipeModifier recipe:
+						var recipeVM = RecipeViewModel.Create(recipe.Recipe);
+						recipeVM.Results.Apply(product => product.Item.Available = true);
+						break;
+				}
+			}));
 		}
 		private SubFactoryViewModel? CreateSubFactoryFromModel(Project.SubFactoryModel model)
 		{
@@ -155,28 +206,31 @@ namespace RecipeCalculator.ViewModels.Main
 			SubFactoryViewModel result;
 			if (isRootFactory)
 			{
-				result = new FactoryViewModel(model.Name ?? "", model.Icon != null ? FactorioIcon.Create(model.Icon) ?? FactorioIcon.Empty : FactorioIcon.Empty);
+				result = SubFactoryViewModel.Create(model.Name ?? "", model.Icon != null ? FactorioIcon.Create(model.Icon) ?? FactorioIcon.Empty : FactorioIcon.Empty);
 			}
-			else if (!string.IsNullOrEmpty(model.RecipeName) && !string.IsNullOrEmpty(model.CraftingMachine) && !(model.SubFactories?.Any() ?? false))
+			else if (!string.IsNullOrEmpty(model.RecipeName) && !string.IsNullOrEmpty(model.CraftingMachine) && !model.SubFactories.Any())
 			{
 				var recipe = RecipeViewModel.Create(model.RecipeName);
 				if (recipe == null)
 					return null;
 				var craftingMachine = CraftingMachineViewModel.Create(model.CraftingMachine);
-				result = new RecipeSubFactoryViewModel(recipe, craftingMachine);
+				var fuel = model.Fuel != null ? ItemViewModel.Create(model.Fuel) : null;
+				result = new RecipeSubFactoryViewModel(recipe, craftingMachine, fuel);
 			}
 			else
 			{
-				result = new SubFactoryViewModel(model.Name ?? "", model.Icon != null ? FactorioIcon.Create(model.Icon) ?? FactorioIcon.Empty : FactorioIcon.Empty);
+				result = SubFactoryViewModel.Create(model.Name ?? "", model.Icon != null ? FactorioIcon.Create(model.Icon) ?? FactorioIcon.Empty : FactorioIcon.Empty);
 			}
 			if (!(result is RecipeSubFactoryViewModel))
 			{
-				foreach (var (itemName, amount) in model.Products)
+				foreach (var (itemName, amount, target) in model.Products)
 				{
 					var itemVM = ItemViewModel.Create(itemName);
 					if (itemVM == null)
 						continue;
-					var productVM = ProductViewModel.Create(itemVM, amount);
+					ProductViewModel productVM = target != null
+						? SubFactoryViewModel.TargetProductViewModel.Create(itemVM, amount, target.Value)
+						: ProductViewModel.Create(itemVM, amount);
 					result.ResultItems.Add(productVM);
 				}
 				foreach (var (itemName, amount) in model.Ingredients)

@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using Caliburn.Micro;
+using RecipeCalculator.Utils;
 
 namespace RecipeCalculator.ViewModels.Main
 {
@@ -13,6 +14,8 @@ namespace RecipeCalculator.ViewModels.Main
 			get => _isEnabled;
 			protected set
 			{
+                if(value == _isEnabled)
+                    return;
 				_isEnabled = value;
 				NotifyOfPropertyChange();
 			}

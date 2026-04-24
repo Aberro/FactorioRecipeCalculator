@@ -8,24 +8,15 @@ using System.Linq;
 
 namespace RecipeCalculator.ViewModels.Data
 {
-	[DebuggerDisplay("\\{{Name}\\}")]
+	[DebuggerDisplay("\\{{" + nameof(Name) + "}\\}")]
 	public class RecipeCategoryViewModel : PropertyChangedBase
 	{
 		private static readonly ConcurrentDictionary<string, RecipeCategoryViewModel> CategoriesMap =
-			new ConcurrentDictionary<string, RecipeCategoryViewModel>();
-		private IRecipeCategory _recipeCategory = null!;
+			new();
 
 		public string Name { get; }
 
-		public IRecipeCategory RecipeCategory
-		{
-			get => _recipeCategory;
-			private set
-			{
-				_recipeCategory = value;
-				NotifyOfPropertyChange();
-			}
-		}
+		public IRecipeCategory RecipeCategory { get; init; }
 		public IObservableCollection<CraftingMachineViewModel> CraftingMachines { get; }
 
 		public static RecipeCategoryViewModel Create(IRecipeCategory category)

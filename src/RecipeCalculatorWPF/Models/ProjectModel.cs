@@ -41,14 +41,15 @@ namespace RecipeCalculator.Models
 		public class SubFactoryModel
 		{
 			[UsedImplicitly]
+			// ReSharper disable once StringLiteralTypo
 			[DataMember(Name = "subfactories")]
-			private List<SubFactoryModel> _subFactories = new List<SubFactoryModel>();
+			private readonly List<SubFactoryModel> _subFactories = new List<SubFactoryModel>();
 			[UsedImplicitly]
 			[DataMember(Name = "TargetProducts")]
-			private List<(string, double)> _products = new List<(string, double)>();
+			private readonly List<(string, double, double?)> _products = new List<(string, double, double?)>();
 			[UsedImplicitly]
 			[DataMember(Name = "Ingredients")]
-			private List<(string, double)> _ingredients = new List<(string, double)>();
+			private readonly List<(string, double)> _ingredients = new List<(string, double)>();
 
 			[UsedImplicitly]
 			public double Amount { get; set; }
@@ -63,6 +64,7 @@ namespace RecipeCalculator.Models
 
 			[UsedImplicitly]
 			public string? CraftingMachine { get; set; }
+			public string? Fuel { get; set; }
 
 			[IgnoreDataMember]
 			// ReSharper disable once ConvertToAutoProperty
@@ -70,18 +72,19 @@ namespace RecipeCalculator.Models
 
 			[IgnoreDataMember]
 			// ReSharper disable once ConvertToAutoProperty
-			public List<(string ItemName, double Amount)> Products => _products;
+			public List<(string ItemName, double Amount, double? Target)> Products => _products;
 
 			[IgnoreDataMember]
 			// ReSharper disable once ConvertToAutoProperty
 			public List<(string ItemName, double Amount)> Ingredients => _ingredients;
 
-			public SubFactoryModel(double amount, string? craftingMachine, string name, string? icon)
+			public SubFactoryModel(double amount, string? craftingMachine, string? fuel, string? name, string? icon)
 			{
 				Amount = amount;
 				CraftingMachine = craftingMachine;
 				Name = name;
 				Icon = icon;
+				Fuel = fuel;
 			}
 		}
 
@@ -114,9 +117,19 @@ namespace RecipeCalculator.Models
 				}
 				catch
 				{
-					_project = new ProjectModel();
+					try
+					{
+						await using var fileStream =
+							File.Open(_path + ".bak", FileMode.Open, FileAccess.Read, FileShare.Read);
+					}
+					catch
+					{
+						_project = new ProjectModel();
+					}
 				}
 			}
+			else
+				_project = new ProjectModel();
 			_loading.SetResult(true);
 		}
 		private async void SaveProject(int attempt = 0)
@@ -140,13 +153,14 @@ namespace RecipeCalculator.Models
 					_currentlySaving = new TaskCompletionSource<bool>();
 				}
 			}
+			if(File.Exists(_path))
+				await Task.Run(() => File.Copy(_path, _path + ".bak", true));
 			await using var fileStream = File.Open(_path, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
 			fileStream.SetLength(0);
 			await using var writer = new StreamWriter(fileStream);
 			string json = null!;
 			await Task.Run(() => json = JsonSerializer.ToJsonString(_project));
 			await writer.WriteAsync(JsonSerializer.PrettyPrint(json));
-			//await .Seri.SerializeAsync(fileStream, _project);
 			if (_currentlySaving == null)
 			{
 				throw new ApplicationException();
